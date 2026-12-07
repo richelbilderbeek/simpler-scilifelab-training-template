@@ -2,7 +2,7 @@
 
 This document describes the technical architecture, data model, validation, generated files, FAIR metadata, deployment and recovery procedures for the landing page, in the `landing/` folder on `main`.
 
-It is intended for developers and maintainers of the SciLifeLab Training Webpage Template. Instructions for training organisers are provided in the [User Guide](https://scilifelab-training.github.io/scilifelab-training-template-user-guide/). The training instance, in the main folder, is documented in `docs/_developer-SPEC.md`.
+It is intended for developers and maintainers of the SciLifeLab Training Webpage Template. Instructions for training organisers are provided in the [User Guide](https://richelbilderbeek.github.io/scilifelab-training-template-user-guide/). The training instance, in the main folder, is documented in `docs/_developer-SPEC.md`.
 
 ## 1. Architecture overview
 
@@ -309,6 +309,6 @@ Do not add a permanent assertion bypass to a workflow in order to make a failed 
 
 ## 14. Related documentation
 
-- [User Guide](https://scilifelab-training.github.io/scilifelab-training-template-user-guide/): instructions for training organisers.
+- [User Guide](https://richelbilderbeek.github.io/scilifelab-training-template-user-guide/): instructions for training organisers.
 - [`landing-migration-map.md`](landing-migration-map.md): how the earlier landing page models map to the current data files.
 - [`docs/_developer-SPEC.md`](../_developer-SPEC.md): the training instance, and how it is published.

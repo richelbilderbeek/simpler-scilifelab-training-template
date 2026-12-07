@@ -59,7 +59,7 @@ on `main`, and its website replaces the previous one.
 
 ## User Guide
 
-New to the template? See the **[SciLifeLab Training Webpage Template User Guide](https://scilifelab-training.github.io/scilifelab-training-template-user-guide/)**.
+New to the template? See the **[SciLifeLab Training Webpage Template User Guide](https://richelbilderbeek.github.io/scilifelab-training-template-user-guide/)**.
 
 The User Guide provides step-by-step instructions for:
 

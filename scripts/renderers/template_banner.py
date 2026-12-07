@@ -1,7 +1,7 @@
 """The "Want to use this template?" banner on the overview page."""
 
 USER_GUIDE_URL = (
-    "https://scilifelab-training.github.io/"
+    "https://richelbilderbeek.github.io/"
     "scilifelab-training-template-user-guide/"
 )
 

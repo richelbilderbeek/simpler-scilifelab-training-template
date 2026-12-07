@@ -13,7 +13,7 @@ from renderers.fair import person_name_html
 
 
 USER_GUIDE_URL = (
-    "https://scilifelab-training.github.io/"
+    "https://richelbilderbeek.github.io/"
     "scilifelab-training-template-user-guide/"
 )
 

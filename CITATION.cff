@@ -3,7 +3,7 @@
 cff-version: 1.2.0
 message: If you use this software, please cite it as below.
 title: SciLifeLab Training Webpage Template
-abstract: A Quarto-based template for creating, publishing and maintaining FAIR, reusable training websites with GitHub Pages. A landing page lists all instances of a training, and each training instance has its own website with an overview, schedule, content pages, syllabus and information pages, generated from structured data files.
+abstract: A Quarto-based template for creating, publishing and maintaining FAIR, reusable training websites with GitHub Pages. The website of a training has an overview, schedule, content pages, syllabus, team and information pages, generated from structured data files.
 authors:
 - family-names: Luijten
   given-names: Ineke

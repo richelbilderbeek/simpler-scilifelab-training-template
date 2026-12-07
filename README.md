@@ -14,12 +14,11 @@ with GitHub Pages.
 > this repository is theirs.**
 >
 > This fork, by Richèl Bilderbeek with the help of Claude (an AI
-> assistant by Anthropic), only simplifies how training instances are
-> published: there are no `release-YYMM` branches, only the current
-> training instance on `main` is online, and the landing page is moved
-> into the `landing/` folder. See the commit history for the exact
-> changes. Please cite the original template, as described under
-> [Citation](#citation).
+> assistant by Anthropic), only simplifies how a training is published:
+> there are no `release-YYMM` branches and no separate landing page.
+> The one, current training instance on `main` is the website. See the
+> commit history for the exact changes. Please cite the original
+> template, as described under [Citation](#citation).
 
 The published template is available at:
 
@@ -27,31 +26,26 @@ The published template is available at:
 
 The template provides:
 
-- a **landing page** with general information about a training, in the
-  `landing/` folder;
-- the **training instance**: the current time the training is given,
-  with its overview, schedule, content and information pages, in the
-  main folder of the repository;
+- a **training website**, with an overview page, schedule, content
+  pages, syllabus, team and information pages;
 - citation, archiving and discovery metadata (`CITATION.cff`,
   `.zenodo.json` and Bioschemas) generated from the same data files.
 
 Everything is on the `main` branch, and what is on `main` is what is
-online. There is only one training instance at a time: the current
-one. When you give the training again, you update the training instance
-on `main`, and its website replaces the previous one.
+online. The website shows one training instance: the current time the
+training is given. When you give the training again, you update the
+same files, and the website shows the new training instance.
 
 > [!IMPORTANT]
 > **You only edit a few things:**
 >
 > 1. **`README.md`**: a few short sections, after replacing this README
 >    with the [README template](docs/_template-README.md).
-> 2. **`data/`**: the information about the training instance, such as
->    the description, dates, team and schedule.
+> 2. **`data/`**: the information about the training, such as the
+>    description, dates, team and schedule.
 > 3. **`content/`**: the training materials, one folder per module.
 > 4. **`instructors/`**: notes for instructors: timing, preparation and
 >    teaching notes for each module.
-> 5. **`landing/data/`**: the information about the training as a
->    whole, for the landing page.
 >
 > Everything else (the website layout, styling and scripts) works as it
 > is. `CITATION.cff` and `.zenodo.json` are generated automatically from
@@ -64,24 +58,21 @@ New to the template? See the **[SciLifeLab Training Webpage Template User Guide]
 The User Guide provides step-by-step instructions for:
 
 - creating your own copy of the template and previewing it on your computer;
-- setting up the landing page;
-- setting up the training instance and adding your materials;
+- setting up your training website and adding your materials;
 - preparing your training materials for publication, citation, and reuse following FAIR principles.
 
 ## How publishing works
 
 Every push to `main` publishes the website, usually within a few
-minutes:
+minutes, at the GitHub Pages address of the repository, for example
+`https://organisation.github.io/repository/`. The first time, the
+workflow also creates the `gh-pages` branch, which holds the published
+website. Switch on GitHub Pages once, under **Settings → Pages**: deploy
+from the `gh-pages` branch.
 
-| What | Where in the repository | Published at |
-|---|---|---|
-| Landing page | `landing/` | the root of the website |
-| Training instance | the main folder | the folder named after `website.instance` in `data/website.yml`, for example `/202706/` |
-
-`website.instance` is the year and month of the training instance, as
-YYYYMM. The landing page links to the training instance at that
-address by itself. When you change `website.instance` for the next
-training instance, the website of the previous one is removed.
+`website.instance` in `data/website.yml` is the year and month of the
+training instance, as YYYYMM. It is used as the version of the
+training, for example in the citation and on Zenodo.
 
 Tags play no part in publishing. Use them only to give a version a
 release number, for example to make a release on Zenodo.
@@ -90,20 +81,19 @@ release number, for example to make a release on Zenodo.
 
 When you start using the template for your own training:
 
-1. In `landing/data/website.yml` and in `data/website.yml`, set
-   `template: false`. This removes the template banners, and makes
-   `CITATION.cff` and `.zenodo.json` describe your training instead of
-   the template.
+1. In `data/website.yml`, set `template: false`. This removes the
+   template banner, and makes `CITATION.cff` and `.zenodo.json`
+   describe your training instead of the template.
 2. In `data/website.yml`, set `instance` to the year and month of your
    training instance as YYYYMM, for example `"202706"` for June 2027.
 3. Replace this README with the [README template](docs/_template-README.md):
    copy the contents of `docs/_template-README.md` over `README.md`, and
    fill in the parts marked "Write this yourself". The other parts are
    filled in automatically from your data files.
-4. Fill in the data files in `landing/data/` and `data/`, the content
-   pages in `content/` and the instructor notes in `instructors/`.
-5. Push to `main`. GitHub Actions publishes the landing page and the
-   training instance, and updates the generated files.
+4. Fill in the data files in `data/`, the content pages in `content/`
+   and the instructor notes in `instructors/`.
+5. Push to `main`. GitHub Actions publishes the website, and updates
+   the generated files.
 
 You can then delete the `_template/` folder: it contains the citation
 information of the template itself, which is only used while
@@ -118,8 +108,7 @@ When you give the training again, keep working on `main`:
 2. In `data/course.yml`, under `reuse`, empty `version_doi` and
    `release_date`: they belong to the earlier training instance.
 3. Update the data files, materials and instructor notes.
-4. Push to `main`. The website of the new training instance replaces
-   the previous one, and the landing page links to it.
+4. Push to `main`. The website now shows the new training instance.
 
 ## FAIRification: DOIs and Zenodo
 
@@ -135,8 +124,7 @@ archive on Zenodo is a new version of it, with its own version DOI.
    assigns a version DOI.
 4. Add the DOIs and release date to `reuse` in `data/course.yml`:
    `doi` (the "Cite all versions" DOI, after the first release only),
-   `version_doi` and `release_date`. Add `doi` and `release_date` to
-   `landing/data/course.yml` too.
+   `version_doi` and `release_date`.
 
 Never create a release while `website.instance` is the template's
 example training instance, `"000000"`.
@@ -160,28 +148,22 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Preview the training instance with:
+Preview the website with:
 
 ```bash
 python scripts/preview.py
 ```
 
-Preview the landing page with:
-
-```bash
-python scripts/preview_landing.py
-```
-
-Each builds the generated files, starts the preview, and updates it
+This builds the generated files, starts the preview, and updates it
 whenever you save a data file. Stop it with Ctrl+C.
 
 ## Development and maintenance
 
 Technical documentation for developers and maintainers of the template
-is available in [`docs/_developer-SPEC.md`](docs/_developer-SPEC.md)
-(the training instance) and [`docs/developer/`](docs/developer/) (the
-landing page). This includes the architecture, validation, generated
-files and deployment.
+is available in [`docs/_developer-SPEC.md`](docs/_developer-SPEC.md).
+This includes the architecture, validation, generated files and
+deployment. [`docs/developer/landing-migration-map.md`](docs/developer/landing-migration-map.md)
+describes how earlier versions of the template map to this one.
 
 <!-- generated:contributors -->
 ## Contributors

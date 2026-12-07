@@ -1,7 +1,7 @@
 {
   "title": "SciLifeLab Training Webpage Template",
   "upload_type": "software",
-  "description": "<p>A Quarto-based template for creating, publishing and maintaining FAIR, reusable training websites with GitHub Pages. A landing page lists all instances of a training, and each training instance has its own website with an overview, schedule, content pages, syllabus and information pages, generated from structured data files.</p>\n<p>Website: <a href=\"https://richelbilderbeek.github.io/scilifelab-training-template/\">https://richelbilderbeek.github.io/scilifelab-training-template/</a></p>",
+  "description": "<p>A Quarto-based template for creating, publishing and maintaining FAIR, reusable training websites with GitHub Pages. The website of a training has an overview, schedule, content pages, syllabus, team and information pages, generated from structured data files.</p>\n<p>Website: <a href=\"https://richelbilderbeek.github.io/scilifelab-training-template/\">https://richelbilderbeek.github.io/scilifelab-training-template/</a></p>",
   "creators": [
     {
       "name": "Luijten, Ineke",

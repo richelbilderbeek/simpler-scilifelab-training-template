@@ -7,16 +7,10 @@ on:
     paths:
       - '.github/workflows/validate-landing.yml'
       - '.github/workflows/deploy-landing.yml'
-      - '_quarto.yml'
-      - '_sections/**'
+      - 'landing/**'
       - '_template/**'
-      - 'data/**'
-      - 'img/**'
-      - 'index.qmd'
       - 'requirements*.txt'
       - 'scripts/**'
-      - 'styles.css'
-      - 'README.md'
       - 'tests/**'
   workflow_dispatch:
 
@@ -51,6 +45,10 @@ jobs:
         run: python -m pytest -q
 
       - name: Render landing
+        working-directory: landing
+        run: quarto render
+
+      - name: Render training instance
         run: quarto render
 
       - name: Validate generated CITATION.cff
@@ -62,18 +60,18 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [ -d "_site/data" ]; then
-            echo "Unexpected _site/data directory found."
+          if [ -d "landing/_site/data" ]; then
+            echo "Unexpected landing/_site/data directory found."
             exit 1
           fi
 
-          if find _site -type f \( -name '*.yml' -o -name '*.yaml' \) | grep -q .; then
-            echo "Unexpected YAML file(s) found in _site output:"
-            find _site -type f \( -name '*.yml' -o -name '*.yaml' \)
+          if find landing/_site -type f \( -name '*.yml' -o -name '*.yaml' \) | grep -q .; then
+            echo "Unexpected YAML file(s) found in landing/_site output:"
+            find landing/_site -type f \( -name '*.yml' -o -name '*.yaml' \)
             exit 1
           fi
 
-          if grep -En '(^|[^[:alnum:]_.-])(\./|/)?data/(instances|landing)\.yml($|[^[:alnum:]_.-])' _site/index.html; then
+          if grep -En '(^|[^[:alnum:]_.-])(\./|/)?data/(instances|landing)\.yml($|[^[:alnum:]_.-])' landing/_site/index.html; then
             echo "Unexpected raw data file reference found in _site/index.html."
             exit 1
           fi

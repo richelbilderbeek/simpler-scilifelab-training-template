@@ -1,12 +1,31 @@
 project:
-  type: default
+
+  type: website
   output-dir: _site
+  
   render:
     - index.qmd
+    - schedule.qmd
+    - content/
+    - syllabus.qmd
+    - team.qmd
+    - practicalities.qmd
+    - resources.qmd
+    - preparation.qmd
+    - faq.qmd
+    - announcements.qmd
+
   pre-render:
-    - python scripts/generate_landing.py
+    - python scripts/render_course.py
+    
   resources:
     - img
+    - js
+    # The landing page is a separate website, in its own folder.
+    - "!landing/"
+    
+website:
+  favicon: img/favicon.png
 
 format:
   html:
@@ -14,6 +33,7 @@ format:
     css: styles.css
     toc: false
     page-layout: full
+    anchor-sections: false
 
 execute:
   freeze: auto

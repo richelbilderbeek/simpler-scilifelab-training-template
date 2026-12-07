@@ -6,14 +6,18 @@ materials.
 
 ## How this repository is organised
 
-Each part of the training has its own branch:
+Everything is on the `main` branch:
 
-| Branch | What it contains |
+| Folder | What it contains |
 |---|---|
-| `main` | The landing page: the general information about the training, and links to every training instance |
-| `release-YYMM` | One training instance: the website and materials for one time the training is given. For example, `release-2705` is the training in May 2027 |
+| `landing/` | The landing page: the general information about the training, and links to every training instance |
+| the main folder | The training instance that is being prepared: the website and materials for the next time the training is given |
 
-Make sure you report problems and make changes on the right branch!
+Each training instance that has been given is published with a release
+tag, for example `v2705.1` for the training in May 2027. See the tags of
+this repository for all of them. A tag can't be changed: a correction to
+an earlier training instance is published with a new tag, such as
+`v2705.2`.
 
 ## Reporting a problem or suggesting an improvement
 
@@ -21,48 +25,52 @@ Open an issue in this repository. Describe what you found or what you would
 like to change, and where:
 
 - for the landing page, say so;
-- for a training instance, give its branch and page, for example
-  `release-2705`, Module 2.
+- for a training instance, give its date or release tag and the page, for
+  example `v2705.1`, Module 2.
 
 ## Making a change
 
 1. Fork the repository, or create a branch if you have write access.
-2. Make your change on the branch it concerns: `main` for the landing page,
-   or the `release-YYMM` branch of the training instance.
-3. Preview the website locally with `python scripts/preview.py`, and check
-   the result in your browser.
-4. Open a pull request against that same branch, with a short description
-   of the change.
+2. Make your change: in `landing/` for the landing page, or in the main
+   folder for the training instance.
+3. Preview the website locally, and check the result in your browser:
+   `python scripts/preview.py` for the training instance, or
+   `python scripts/preview_landing.py` for the landing page.
+4. Open a pull request against `main`, with a short description of the
+   change.
+
+The training team publishes your change with the next release tag.
 
 ## What to edit
 
 - **Training information**, such as the title, description, learning
-  outcomes, team and licence: the data files in `data/`. On `main`, these
-  describe the training as a whole; on a `release-YYMM` branch, that one
-  training instance, including its dates and schedule.
-- **Training materials** (`release-YYMM` branches only): the `.qmd` pages
-  in `content/`. They are plain Markdown, so no knowledge of the website
-  code is needed.
-- **Images and logos**: the files in `img/`.
+  outcomes, team and licence: the data files. In `landing/data/`, these
+  describe the training as a whole; in `data/`, the training instance,
+  including its dates and schedule.
+- **Training materials**: the `.qmd` pages in `content/`. They are plain
+  Markdown, so no knowledge of the website code is needed.
+- **Images and logos**: the files in `img/` and `landing/img/`.
 - **Layout and styling**: the scripts and the CSS. Changes here affect
   every page, so please describe them clearly in the pull request.
 
 Do not edit the generated files: `CITATION.cff`, `.zenodo.json`, the parts of
 `README.md` between `<!-- generated:... -->` markers, and anything in
-`_generated/`. They are recreated from the data files every time the website
-is rendered, so changes to them are lost. Edit the data files instead.
+`_generated/` or `landing/_generated/`. They are recreated from the data
+files every time the website is rendered, so changes to them are lost. Edit
+the data files instead.
 
 ## Credit
 
-The people behind the training are listed in `data/team.yml`:
+The people behind the training are listed in two files:
 
-- on `main`: the founders and contributors of the training as a whole;
-- on a `release-YYMM` branch: the team of that training instance.
+- `landing/data/team.yml`: the founders and contributors of the training as
+  a whole, shown on the landing page;
+- `data/team.yml`: the team of the training instance. Everyone listed there
+  is included as an author in the citation and in the Zenodo record, unless
+  `citation_author: false` is set for them.
 
-If you contribute and would like to be credited, add yourself to the
-`data/team.yml` of the branch you changed, or ask the team to add you.
-Everyone listed there is included as an author in the citation and in the
-Zenodo record, unless `citation_author: false` is set for them.
+If you contribute and would like to be credited, add yourself as a
+`Contributor` in your pull request, or ask a training lead to add you.
 
 ## Licence
 

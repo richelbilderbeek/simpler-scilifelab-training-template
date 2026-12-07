@@ -1,20 +1,15 @@
 course:
 
-  # This file contains information about the training as a whole.
-  # It is used for the landing page, the README and the files that
-  # make the training citable and findable (CITATION.cff, .zenodo.json
-  # and the Bioschemas markup for training registries such as TeSS).
+# REQUIRED 
+
+  # This file contains training instance-specific information used
+  # throughout the website, including the syllabus.
   #
-  # Information about one specific time the training is given (dates,
-  # location, schedule, team) belongs on the release-YYMM branch of
-  # that training instance, in its own data/course.yml.
+  # Some fields are required and some are optional,
+  # depending on the type and format of the training.
   #
-  # Use the same title, description, keywords and learning outcomes
-  # here as on your release-YYMM branches, so the landing page and the
-  # training instances describe the same training.
-  #
-  # The generator (scripts/generate_landing.py) checks the required
-  # fields and stops the website from rendering if any required
+  # The validator (validators.py) checks the required fields
+  # and stops the website from rendering if any required
   # information is missing.
 
   # ==================================================
@@ -22,110 +17,174 @@ course:
   # ==================================================
   # title
   # description
+  # mode
+  # location
+  # language
+  # target_audience
   # learning_outcomes
   # keywords
+  # organizers
+  # contact.email
   # reuse.licence
 
   # ==================================================
   # Optional fields
   # ==================================================
+  #
+  # The following fields can be omitted when they are not applicable to the training:
+  #
   # subtitle
-  # topics
-  # language
-  # target_audience
+  # start_date
+  # end_date
+  # duration
+  # instruction
+  # credits
   # expertise_level
-  # organizers
+  # prerequisites
+  # examination
+  # content_providers
   # funding
   # reuse.licence_url
   # reuse.licence_id
   # reuse.subjects
   # reuse.doi
+  # reuse.version_doi
   # reuse.release_date
+  # reuse.version
   # reuse.website_url
   # reuse.zenodo_communities
   # reuse.preferred_citation
-
+  #
+  # For example:
+  #
+  # - start_date and end_date can be omitted for training
+  #   without fixed dates, such as self-paced training.
+  #
+  # - duration can describe the expected workload for
+  #   self-paced training.
+  #
+  # - prerequisites can be omitted when there are no
+  #   specific prerequisites.
+  #
+  # - examination can be omitted when there is no formal
+  #   examination or assessment.
 
   # --------------------------------------------------
   # Identity
   # --------------------------------------------------
   #
-  # Shown at the top of the landing page.
+  # Basic information about the training.
 
   title: "Training title"
-  subtitle: "Training subtitle"
+  subtitle: "Short subtitle describing the training."
+  description: >
+    Provide a short description of the training, including its main
+    topic, purpose, or focus.
+
+  credits:
+    value: numerical value
+    unit: "hp/ECTS"
+    note: "E.g: specify whether formal approval of credits is determined by the participant's host university."
 
   # --------------------------------------------------
-  # Description
-  # --------------------------------------------------
-  #
-  # Shown in the "Training content" card on the landing page, and
-  # used as the summary in the README, the citation and the Zenodo
-  # record.
-  #
-  # Separate paragraphs with an empty line. You can use Markdown,
-  # for example **bold** text or [links](https://example.org).
-
-  description: |
-    Description of the content of the training.
-
-    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer pharetra vehicula est non feugiat. Maecenas nec cursus eros, at consectetur enim. Ut tincidunt eros ipsum, ut tempor tortor eleifend eu.
-
-    Aliquam hendrerit dui tristique felis faucibus semper. Integer placerat, mauris id tempus ultricies, felis magna ultricies risus, nec ullamcorper nisi justo ut mi. Duis scelerisque molestie sollicitudin.
-
-  # --------------------------------------------------
-  # Learning outcomes, keywords and topics
+  # Delivery
   # --------------------------------------------------
   #
-  # Each list is shown in its own card on the landing page.
+  # Information about when, where, and how the training
+  # is delivered.
+  #
+  # Replace the placeholder dates with the actual training dates.
+  # Dates must use ISO format: YYYY-MM-DD.
+  start_date: "2026-01-01"
+  end_date: "2026-01-02"
+
+  duration: "Number of days"
+  mode: "Online / In-person / Hybrid"
+  instruction:
+    - "Describe the main teaching format or activity, e.g. Self-study"
+    - "Add another teaching format or activity, e.g. Online lectures"
+    - "Add another teaching format or activity, e.g. In-person workshop"
+    
+  # Location is required. For a self-paced or online training, 
+  # set location: "Online" instead of leaving it empty
+  location: "Venue name or online"
+
+  # The language of the training, e.g. "English" or "Swedish".
+  # For other languages, use the three-letter code from
+  # https://iso639-3.sil.org (e.g. "ita" for Italian).
+  language: "Language the training is provided in"
+
+  # --------------------------------------------------
+  # Educational information
+  # --------------------------------------------------
+  #
+  # Describes who the training is intended for, what
+  # participants need to know beforehand, and what they
+  # should learn from the training.
+
+  target_audience: "Describe the intended participant group"
+  expertise_level: "Beginner / Intermediate / Advanced"
+
+  prerequisites:
+    knowledge:
+      - "Describe a required knowledge prerequisite"
+      - "Add another knowledge prerequisite"
+    technical:
+      - "Describe a required technical prerequisite"
+      - "Add another technical prerequisite"
 
   learning_outcomes:
-    - "Learning outcome 1"
-    - "Learning outcome 2"
-    - "Learning outcome 3"
+    - "Add a learning outcome"
+    - "Add another learning outcome"
+    - "Add another learning outcome"
 
   keywords:
     - "Keyword 1"
     - "Keyword 2"
     - "Keyword 3"
-    - "Keyword 4"
-
-  topics:
-    - "Topic 1"
-    - "Topic 2"
-    - "Topic 3"
-    - "Topic 4"
 
   # --------------------------------------------------
-  # Audience and language
+  # Examination and assessment
   # --------------------------------------------------
   #
-  # Not shown on the landing page. Used for the README, Zenodo and
-  # Bioschemas.
+  # Describe how participants are assessed, if applicable.
+  # If the training does not include an examination or other
+  # formal assessment, this field can be left empty or removed.
 
-  # The language of the training, for example "English".
-  language: "English"
-
-  target_audience: "Describe the intended participant group"
-
-  # Choose from: "Beginner", "Intermediate" or "Advanced".
-  expertise_level: ""
+  examination:
+    description: >
+      Describe how participants will be assessed, if applicable.
+      Remove or leave this field empty if the training does not
+      include an examination or other assessment.
 
   # --------------------------------------------------
   # Administration
   # --------------------------------------------------
-
-  # Organisations responsible for the training.
+  #
+  # Organisations responsible for organising the training
   organizers:
     - "Name of organizing institution"
+    - "Add another organizing institution"
 
-  # Organisations funding the training, if applicable.
-  # Example:
-  #   funding:
-  #     - funder: "European Commission"
-  #       grant_number: "101057388"
-  #       grant_title: "Name of the project"
-  funding: []
+  # Organisations providing educational content, if applicable. 
+  content_providers:
+    - "Name of institution providing content"
+    - "Name of another institution providing content"
+
+  # Organisations funding the training, if applicable. 
+  funding:
+    - funder: "Name of funding organisation"
+      grant_number: ""
+      grant_title: ""
+  
+  # --------------------------------------------------
+  # Contact
+  # --------------------------------------------------
+  #
+  # Main contact address for questions about the training.
+
+  contact:
+    email: "training@example.org"
 
   # --------------------------------------------------
   # Reuse, citation and FAIR information
@@ -133,15 +192,15 @@ course:
   #
   # This section helps make your training FAIR: it says how others
   # may reuse and cite the training, and helps registries find it.
-  # The template uses it for the README, and for the files it
-  # creates automatically: CITATION.cff, .zenodo.json and the
-  # Bioschemas markup.
+  # The template uses it for the Syllabus page, the README, and for
+  # the files it creates automatically: CITATION.cff, .zenodo.json
+  # and the Bioschemas markup.
 
   reuse:
 
     # Licence
     # ---------------
-    # "licence" is the name shown in the README, and "licence_url"
+    # "licence" is the name shown on the website, and "licence_url"
     # is the page that explains the licence.
     licence: "CC BY 4.0"
     licence_url: "https://creativecommons.org/licenses/by/4.0/"
@@ -173,7 +232,7 @@ course:
     #
     # Subjects are not shown on the website. They are added to the
     # Bioschemas markup and to Zenodo. Use the same subjects on
-    # main and on your release-YYMM branches.
+    # the landing page (landing/data/course.yml) and here.
     #
     # For example:
     #
@@ -184,18 +243,29 @@ course:
     #     url: "http://edamontology.org/topic_2269"
     subjects: []
 
-    # DOI
+    # DOIs
     # ---------------
+    # Zenodo creates the DOIs when you publish a release of this
+    # training instance. Write them like "10.5281/zenodo.1234567".
+    #
     # The DOI of the training as a whole (the "Cite all versions" DOI
-    # on Zenodo). Zenodo creates it when you publish the first
-    # training instance. Use the same value as reuse.doi on your
-    # release-YYMM branches, for example "10.5281/zenodo.1234567".
+    # on Zenodo). It stays the same for every training instance. Add
+    # it after your very first release, and keep it when you start a
+    # new training instance. Use the same value as reuse.doi in
+    # landing/data/course.yml.
     doi: ""
+
+    # The DOI of this training instance. Add it after you publish
+    # this training instance on Zenodo. Empty it again when you start
+    # preparing the next training instance.
+    version_doi: ""
 
     # Release date
     # ---------------
-    # The date the training was first published on Zenodo, written
-    # as YYYY-MM-DD, for example "2025-05-12".
+    # The date this training instance was published on Zenodo,
+    # written as YYYY-MM-DD, for example "2025-05-12". Add it
+    # together with version_doi, and empty it again when you start
+    # preparing the next training instance.
     release_date: ""
 
     # Optional fields
@@ -203,9 +273,13 @@ course:
     # Leave these empty to keep what the template works out
     # automatically. Only fill one in if you want to change it.
 
-    # The web address of the landing page. When empty, the template
-    # uses the GitHub Pages address. Only needed if the website has
-    # its own domain name.
+    # The version of this training instance. When empty, the template
+    # uses website.instance in data/website.yml, for example 2706.
+    version: ""
+
+    # The web address of this training instance. When empty, the
+    # template uses the GitHub Pages address. Only needed if the
+    # website has its own domain name.
     website_url: ""
 
     # Zenodo communities to list the training in, for example
@@ -216,5 +290,5 @@ course:
 
     # How others should cite the training. When empty, the template
     # writes the citation from the authors in team.yml, the year
-    # (from release_date), the title and the DOI.
+    # (from release_date), the title, the version and the DOI.
     preferred_citation: ""

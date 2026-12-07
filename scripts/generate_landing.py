@@ -2,18 +2,23 @@
 """
 Validate the landing page data and generate the landing page.
 
-Runs as the Quarto pre-render step on the main branch. It reads the
-data files in data/, checks them, and writes:
+Runs as the Quarto pre-render step of the landing/ folder. It reads
+the data files in landing/data/, checks them, and writes:
 
-- the landing page sections to _generated/ (included by _sections/);
-- the list of instances to _generated/instances.json, which is published
-  next to the landing page. Older instances read it to show the banner
-  "This is an older instance of this training";
-- the Bioschemas markup of the training to _generated/bioschemas.html;
-- CITATION.cff, .zenodo.json and the generated blocks of README.md.
+- the landing page sections to landing/_generated/ (included by
+  landing/_sections/);
+- the list of instances to landing/_generated/instances.json, which is
+  published next to the landing page. Older instances read it to show
+  the banner "This is an older instance of this training";
+- the Bioschemas markup of the training to
+  landing/_generated/bioschemas.html.
 
-In template mode (website.template: true), the citation files and
-README describe the template itself, from the files in _template/.
+CITATION.cff, .zenodo.json and the generated blocks of README.md are
+not written here: they describe the training instance in the main
+folder, and are written by scripts/render_course.py.
+
+In template mode (website.template: true), the footer describes the
+template itself, from the files in _template/.
 """
 
 from __future__ import annotations
@@ -41,7 +46,6 @@ if str(SCRIPTS_DIR) not in sys.path:
 from renderers.fair import (  # noqa: E402
     licence_id,
     render_bioschemas,
-    write_fair_files,
 )
 from renderers.footer import render_footer  # noqa: E402
 from renderers import fair  # noqa: E402
@@ -55,13 +59,14 @@ from renderers.landing import (  # noqa: E402
 )
 
 
-ROOT = SCRIPTS_DIR.parent
+REPOSITORY_ROOT = SCRIPTS_DIR.parent
+ROOT = REPOSITORY_ROOT / "landing"
 DATA_DIR = ROOT / "data"
 INSTANCES_FILE = DATA_DIR / "instances.yml"
 COURSE_FILE = DATA_DIR / "course.yml"
 TEAM_FILE = DATA_DIR / "team.yml"
 WEBSITE_FILE = DATA_DIR / "website.yml"
-TEMPLATE_DIR = ROOT / "_template"
+TEMPLATE_DIR = REPOSITORY_ROOT / "_template"
 GENERATED_DIR = ROOT / "_generated"
 HERO_ACTIONS_FILE = GENERATED_DIR / "hero-actions.qmd"
 INSTANCES_BAND_FILE = GENERATED_DIR / "instances-band.qmd"
@@ -142,7 +147,7 @@ def yaml_error_message(label: str, error: yaml.YAMLError, text: str) -> str:
 def load_yaml_dict(path: Path) -> dict[str, Any]:
     path_label = str(path)
     try:
-        path_label = path.relative_to(ROOT).as_posix()
+        path_label = path.relative_to(REPOSITORY_ROOT).as_posix()
     except ValueError:
         pass
 
@@ -503,7 +508,7 @@ def _check_subjects(value: Any, field: str) -> None:
 
 
 def validate_course(course: dict[str, Any]) -> dict[str, Any]:
-    """Check data/course.yml (the training as a whole)."""
+    """Check landing/data/course.yml (the training as a whole)."""
 
     for field in ("title", "description"):
         if not str(course.get(field) or "").strip():
@@ -572,7 +577,7 @@ def complete_names(team: dict[str, Any]) -> dict[str, Any]:
 
 
 def validate_team(team: dict[str, Any]) -> dict[str, Any]:
-    """Check data/team.yml (Founders and Contributors)."""
+    """Check landing/data/team.yml (Founders and Contributors)."""
 
     members = team.get("members")
 
@@ -631,7 +636,7 @@ def validate_team(team: dict[str, Any]) -> dict[str, Any]:
 
 
 def validate_website(website: dict[str, Any]) -> dict[str, Any]:
-    """Check data/website.yml."""
+    """Check landing/data/website.yml."""
 
     if not isinstance(website.get("template", False), bool):
         raise ValidationError("website.template must be true or false.")
@@ -675,15 +680,15 @@ def validate_website(website: dict[str, Any]) -> dict[str, Any]:
     if not re.match(GITHUB_REPOSITORY_PATTERN, fair.repository_url(website)):
         raise ValidationError(
             "Could not work out the GitHub address of this repository. "
-            "Add it to data/website.yml as footer.repository.url, for "
+            "Add it to landing/data/website.yml as footer.repository.url, for "
             'example "https://github.com/organisation/repository".'
         )
 
     for old_key in ("organisation", "licence"):
         if old_key in footer:
             print(
-                f"Note: footer.{old_key} in data/website.yml is no longer "
-                "used. The footer now takes it from data/course.yml "
+                f"Note: footer.{old_key} in landing/data/website.yml is no longer "
+                "used. The footer now takes it from landing/data/course.yml "
                 "(organizers and reuse.licence). You can delete it."
             )
 
@@ -706,7 +711,7 @@ def load_citation_data(
     course: dict[str, Any], team: dict[str, Any], website: dict[str, Any]
 ) -> tuple[dict, dict]:
     """
-    Return the course and team to describe in the citation files.
+    Return the course and team that the footer describes.
 
     In template mode these are the template's own metadata in
     _template/, otherwise the training's data files.
@@ -748,9 +753,9 @@ def write_landing_sections(
     """
     Write the data-driven landing page sections to _generated/.
 
-    citation_course is the course the website describes in the footer
-    and the citation files: the training, or the template itself in
-    template mode. Defaults to course.
+    citation_course is the course the website describes in the footer:
+    the training, or the template itself in template mode. Defaults to
+    course.
     """
 
     citation_course = citation_course or course
@@ -799,20 +804,11 @@ def main() -> None:
     if GENERATED_DIR.exists():
         shutil.rmtree(GENERATED_DIR)
 
-    citation_course, citation_team = load_citation_data(course, team, website)
+    citation_course, _ = load_citation_data(course, team, website)
 
     write_generated_partials(instances, website["labels"])
     write_landing_sections(course, team, website, citation_course)
-    write_fair_files(
-        ROOT,
-        citation_course,
-        citation_team,
-        website,
-        source="_template/" if website.get("template") is True else "data/",
-        scope="course",
-    )
-
-    print("Generated the landing page sections in", GENERATED_DIR.relative_to(ROOT))
+    print("Generated the landing page sections in", GENERATED_DIR.relative_to(REPOSITORY_ROOT))
 
 
 ISSUES_URL = "https://github.com/SciLifeLab-Training/scilifelab-training-template/issues"

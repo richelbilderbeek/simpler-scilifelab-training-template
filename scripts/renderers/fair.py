@@ -9,14 +9,15 @@ and website.yml), so there is only one place to edit:
 - README.md          the generated blocks, when the README has them
 - bioschemas.html    Bioschemas JSON-LD (e.g. for ELIXIR TeSS)
 
-This file is the same on the main branch and on the release-YYMM
-branches. The public functions take a "scope":
+This file is used both for the training instance in the main folder
+and for the landing page in the landing/ folder. The public functions
+take a "scope":
 
-- scope="instance" (default): one training instance, on a
-  release-YYMM branch. The website is the instance website,
-  the version defaults to the instance id (YYMM), and the
-  Bioschemas markup is a Course with this CourseInstance.
-- scope="course": the training as a whole, on the main branch.
+- scope="instance" (default): the training instance in the main
+  folder. The website is the instance website, the version defaults
+  to the instance id (YYMM, website.instance in data/website.yml),
+  and the Bioschemas markup is a Course with this CourseInstance.
+- scope="course": the training as a whole, on the landing page.
   The website is the landing page, the version is only set when
   reuse.version is given, and the Bioschemas markup is the Course
   only. It has the same @id as on the instance pages.
@@ -90,8 +91,8 @@ LANGUAGES = {
 }
 
 # Order in which team members are listed as authors.
-# "Founder" is used on the main branch, the other roles on the
-# release-YYMM branches.
+# "Founder" is used on the landing page, the other roles for the
+# training instance.
 ROLE_ORDER = ["Founder", "Training lead", "Instructor", "Contributor"]
 
 # Funders whose grants Zenodo can link to, with their funder DOI
@@ -133,7 +134,8 @@ DOI_PATTERN = re.compile(r"^10\.\d{4,9}/\S+$")
 ORCID_PATTERN = re.compile(
     r"^https://orcid\.org/\d{4}-\d{4}-\d{4}-\d{3}[\dX]$"
 )
-INSTANCE_BRANCH_PATTERN = re.compile(r"^release-(\d{4})$")
+INSTANCE_PATTERN = re.compile(r"^\d{4}$")
+WEBSITE_FILE = Path(__file__).resolve().parents[2] / "data" / "website.yml"
 
 
 # ---------------------------------------------------------
@@ -458,28 +460,23 @@ def licence_url(course):
 
 def instance_id():
     """
-    Return the instance id (YYMM) from the release-YYMM branch name.
+    Return the instance id (YYMM) of the training instance in the
+    main folder: website.instance in data/website.yml, for example
+    "2706". Returns "" when it is missing or not four digits.
 
-    Uses the GitHub Actions branch name when available, and
-    the local Git branch otherwise.
+    The instance id is also the folder the instance is published in,
+    and the YYMM part of its release tags, for example v2706.1.
     """
 
-    branch = os.environ.get("GITHUB_REF_NAME", "")
+    try:
+        data = yaml.safe_load(WEBSITE_FILE.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError):
+        return ""
 
-    if not branch:
-        try:
-            branch = subprocess.run(
-                ["git", "rev-parse", "--abbrev-ref", "HEAD"],
-                capture_output=True,
-                text=True,
-                check=True,
-            ).stdout.strip()
-        except (OSError, subprocess.CalledProcessError):
-            branch = ""
+    website = (data or {}).get("website") if isinstance(data, dict) else None
+    value = str((website or {}).get("instance") or "").strip()
 
-    match = INSTANCE_BRANCH_PATTERN.match(branch)
-
-    return match.group(1) if match else ""
+    return value if INSTANCE_PATTERN.match(value) else ""
 
 
 GITHUB_REMOTE_PATTERN = re.compile(
@@ -1472,7 +1469,7 @@ def render_bioschemas(course, team, website):
     block: a Course with this CourseInstance, or only the Course for
     the training as a whole (scope="course").
 
-    Returns "" for the template's example instance (release-0000),
+    Returns "" for the template's example instance (instance "0000"),
     which should not be listed as a real course.
     """
 

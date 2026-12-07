@@ -226,7 +226,7 @@ def render_top_cards(course):
 
 
 def render_bottom_cards(team):
-    """The founders and contributors cards, from data/team.yml."""
+    """The founders and contributors cards, from landing/data/team.yml."""
 
     cards = []
 

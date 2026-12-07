@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_instances_fixture() -> dict:
-    return yaml.safe_load((ROOT / "data" / "instances.yml").read_text(encoding="utf-8"))
+    return yaml.safe_load((ROOT / "landing" / "data" / "instances.yml").read_text(encoding="utf-8"))
 
 
 def make_instances(

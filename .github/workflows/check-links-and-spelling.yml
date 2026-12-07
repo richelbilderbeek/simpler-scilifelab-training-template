@@ -3,9 +3,11 @@
 # Once a week, this:
 #   - checks every link on your published website (the landing page and
 #     all training instances), including links to other websites;
-#   - checks the spelling of your own files on main and on every
-#     release-YYMM branch: the data files, the pages, the materials
-#     and the instructor notes.
+#   - checks the spelling of your own files on main: the data files,
+#     the pages, the materials and the instructor notes of the training
+#     instance you're preparing, and the data files of the landing page.
+#     Training instances you've already released are not checked: their
+#     release tags can't be changed.
 #
 # When it finds something, it opens an issue in your repository with a
 # list of what to fix. Each week, it updates that same issue, and it
@@ -83,7 +85,7 @@ jobs:
           jobSummary: false
 
       # ---------------------------------------------------------------
-      # Spelling: your own files on main and every release-YYMM branch
+      # Spelling: your own files on main
       # ---------------------------------------------------------------
 
       - name: Check the spelling
@@ -97,25 +99,17 @@ jobs:
           fi
 
           : > spelling.txt
-          branches="main $(git ls-remote --heads origin 'release-*' | sed 's#.*refs/heads/##')"
 
-          for branch in $branches; do
-            dir="$RUNNER_TEMP/branch-$branch"
-            git worktree add --quiet --detach "$dir" "origin/$branch" || continue
+          # Only the files you write yourself: no scripts, no generated
+          # files, no images.
+          files=$(ls -d data content instructors README.md ./*.qmd landing/data landing/index.qmd 2>/dev/null || true)
 
-            # Only the files you write yourself: no scripts, no generated
-            # files, no images.
-            files=$(cd "$dir" && ls -d data content instructors README.md ./*.qmd 2>/dev/null || true)
-
-            if [ -n "$files" ]; then
-              (cd "$dir" && codespell $ignore \
-                  --skip="*.png,*.jpg,*.jpeg,*.svg,*.gif,*.pdf,*.csv,_generated" \
-                  $files 2>/dev/null) \
-                | sed "s#^\./##; s#^#$branch: #" >> spelling.txt || true
-            fi
-
-            git worktree remove --force "$dir"
-          done
+          if [ -n "$files" ]; then
+            codespell $ignore \
+                --skip="*.png,*.jpg,*.jpeg,*.svg,*.gif,*.pdf,*.csv,_generated" \
+                $files 2>/dev/null \
+              | sed "s#^\./##" >> spelling.txt || true
+          fi
 
           echo "Possible typos: $(wc -l < spelling.txt)"
 
@@ -168,7 +162,7 @@ jobs:
             if [ "$spelling_found" = true ]; then
               echo "## Possible typos"
               echo
-              echo "Each line shows the branch, the file and line number, the word, and a suggestion. If a word is spelled correctly, for example a name, add it to \`.codespell-ignore\` on main, one word per line, in lower case."
+              echo "Each line shows the file and line number, the word, and a suggestion. If a word is spelled correctly, for example a name, add it to \`.codespell-ignore\`, one word per line, in lower case."
               echo
               echo '```text'
               cat spelling.txt

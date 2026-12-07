@@ -1,22 +1,22 @@
 # Landing Page Maintenance Runbook
 
-This document describes the technical architecture, data model, validation, generated files, FAIR metadata, deployment and recovery procedures for the landing page on the `main` branch.
+This document describes the technical architecture, data model, validation, generated files, FAIR metadata, deployment and recovery procedures for the landing page, in the `landing/` folder on `main`.
 
-It is intended for developers and maintainers of the SciLifeLab Training Webpage Template. Instructions for training organisers are provided in the [User Guide](https://scilifelab-training.github.io/scilifelab-training-template-user-guide/). The training instance branches are documented in `docs/_developer-SPEC.md` on the `release-0000` branch.
+It is intended for developers and maintainers of the SciLifeLab Training Webpage Template. Instructions for training organisers are provided in the [User Guide](https://scilifelab-training.github.io/scilifelab-training-template-user-guide/). The training instance, in the main folder, is documented in `docs/_developer-SPEC.md`.
 
 ## 1. Architecture overview
 
 The published website consists of two layers:
 
-- the **landing page**, built from `main` and published at the root of the website;
-- individual **training instances**, each built from a `release-YYMM` branch and published in its own subdirectory.
+- the **landing page**, built from `landing/` on `main` and published at the root of the website;
+- individual **training instances**, each built from a release tag `vYYMM.N` and published in its own subdirectory.
 
-| Branch | Purpose | Published location |
+| Source | Purpose | Published location |
 |---|---|---|
-| `main` | Landing page source | `/` |
-| `release-0000` | Template for new training instances | `/0000/` |
-| `release-YYMM` | Source for one training instance | `/YYMM/` |
-| `gh-pages` | Machine-managed published output | Entire published website |
+| `main`, `landing/` | Landing page source | `/` |
+| `main`, main folder | The training instance being prepared | Not published, except the example instance `0000` |
+| Tag `vYYMM.N` | One published version of training instance `YYMM` | `/YYMM/` |
+| Branch `gh-pages` | Machine-managed published output | Entire published website |
 
 The landing page and training instances are deployed independently but share the same `gh-pages` branch.
 
@@ -25,84 +25,83 @@ The landing page and training instances are deployed independently but share the
 
 ### 1.1 Design principles
 
-The landing page follows the same principles as the training instance branches:
+The landing page follows the same principles as the training instance:
 
-1. **One source of truth.** All landing page content lives in `data/*.yml`. Training organisers do not edit `.qmd` files.
-2. **Separate data from presentation.** YAML describes information, Python renders it, Quarto composes the page, and `styles.css` styles it.
-3. **FAIR by default.** `CITATION.cff`, `.zenodo.json`, the README blocks and the Bioschemas markup are generated from the same data as the page.
-4. **One shared FAIR module.** `scripts/renderers/fair.py` is the same file on `main` and on the `release-YYMM` branches.
+1. **One source of truth.** All landing page content lives in `landing/data/*.yml`. Training organisers do not edit `.qmd` files.
+2. **Separate data from presentation.** YAML describes information, Python renders it, Quarto composes the page, and `landing/styles.css` styles it.
+3. **FAIR by default.** The Bioschemas markup is generated from the same data as the page. `CITATION.cff`, `.zenodo.json` and the README blocks describe the training instance, and are generated from `data/` in the main folder (see [section 9](#9-fair-metadata)).
+4. **One shared FAIR module.** The landing page and the training instance use the same `scripts/renderers/fair.py` and `scripts/renderers/footer.py`.
 
 ### 1.2 What training organisers edit
 
 | What | Where |
 |---|---|
-| Training information: title, description, learning outcomes, keywords, topics, licence, DOI | `data/course.yml` |
-| Founders and contributors | `data/team.yml` |
-| Logos, button labels, banner image, footer, template mode | `data/website.yml` |
-| Training instances, the current instance and registration links | `data/instances.yml` |
-| Images | `img/` |
-| A few hand-written README sections | `README.md`, based on `docs/_template-README.md` |
+| Training information: title, description, learning outcomes, keywords, topics, licence, DOI | `landing/data/course.yml` |
+| Founders and contributors | `landing/data/team.yml` |
+| Logos, button labels, banner image, footer, template mode | `landing/data/website.yml` |
+| Training instances, the current instance and registration links | `landing/data/instances.yml` |
+| Images | `landing/img/` |
 
 ## 2. Repository structure
+
+Only the files that matter for the landing page are shown; the training instance in the main folder is described in `docs/_developer-SPEC.md`.
 
 ```text
 main/
 ├── .github/workflows/
 │   ├── deploy-landing.yml        # Landing deployment
+│   ├── deploy-instance.yml       # Training instance deployment (release tags)
 │   └── validate-landing.yml      # Pull request checks
-├── _generated/                   # Generated fragments (build output)
-├── _sections/                    # Page section shells; include _generated/
-├── _site/                        # Rendered website (build output)
 ├── _template/                    # Metadata of the template itself (template mode)
 │   ├── course.yml
 │   └── team.yml
-├── data/
-│   ├── course.yml
-│   ├── instances.yml
-│   ├── team.yml
-│   └── website.yml
+├── landing/                      # The landing page: a separate Quarto project
+│   ├── _generated/               # Generated fragments (build output)
+│   ├── _sections/                # Page section shells; include _generated/
+│   ├── _site/                    # Rendered landing page (build output)
+│   ├── data/
+│   │   ├── course.yml
+│   │   ├── instances.yml
+│   │   ├── team.yml
+│   │   └── website.yml
+│   ├── img/
+│   ├── index.qmd
+│   ├── _quarto.yml
+│   └── styles.css
 ├── docs/
-│   ├── _template-README.md       # README template for a training's main branch
 │   └── developer/                # This runbook and the migration map
-├── img/
 ├── scripts/
-│   ├── generate_landing.py       # Pre-render entry point and validation
+│   ├── generate_landing.py       # Landing pre-render entry point and validation
+│   ├── preview_landing.py        # Live preview of the landing page
 │   └── renderers/
-│       ├── fair.py               # FAIR metadata (shared with release-YYMM)
-│       ├── footer.py             # Footer (same as on release-YYMM)
+│       ├── fair.py               # FAIR metadata (shared with the instance)
+│       ├── footer.py             # Footer (shared with the instance)
 │       └── landing.py            # Banner, hero, cards, instances band media
 ├── tests/
-├── index.qmd
-├── _quarto.yml
-├── styles.css
 ├── requirements.txt              # Build dependencies
-├── requirements-dev.txt          # Build and test dependencies
-├── CITATION.cff                  # Generated
-├── .zenodo.json                  # Generated
-├── LICENSE.md
-└── README.md                     # Partly generated
+└── requirements-dev.txt          # Build and test dependencies
 ```
 
-Only `index.qmd` is in the `render` list of `_quarto.yml`. Files and folders starting with `_` or `.` are never rendered by Quarto.
+Only `index.qmd` is in the `render` list of `landing/_quarto.yml`. Files and folders starting with `_` or `.` are never rendered by Quarto. The instance's `_quarto.yml` excludes `landing/` from its resources, so the landing page is never copied into an instance website.
 
 ## 3. Render flow
 
-1. `quarto render` starts and runs `scripts/generate_landing.py` as a pre-render step.
-2. The generator loads and validates `data/instances.yml`, `data/course.yml`, `data/team.yml` and `data/website.yml`. Invalid data stops the render with an explanatory error.
+1. `quarto render` in `landing/` starts and runs `../scripts/generate_landing.py` as a pre-render step.
+2. The generator loads and validates `landing/data/instances.yml`, `course.yml`, `team.yml` and `website.yml`. Invalid data stops the render with an explanatory error.
 3. Team members get a display `name` built from `given_names` and `family_names`.
-4. `_generated/` is deleted and recreated.
-5. The page fragments, the page metadata and the Bioschemas markup are written to `_generated/`.
-6. `fair.py` writes `CITATION.cff` and `.zenodo.json`, and fills in the generated blocks of `README.md` (see [section 9](#9-fair-metadata)).
-7. `index.qmd` includes the section shells in `_sections/`, which include the generated fragments.
-8. Quarto renders the page to `_site/`.
+4. `landing/_generated/` is deleted and recreated.
+5. The page fragments, the page metadata and the Bioschemas markup are written to `landing/_generated/`.
+6. `landing/index.qmd` includes the section shells in `landing/_sections/`, which include the generated fragments.
+7. Quarto renders the page to `landing/_site/`.
 
 ```text
-data/*.yml ──> generate_landing.py ──┬──> renderers/landing.py, footer.py ──> _generated/*.qmd ──┐
-  (validation)                       │                                                         ├──> index.qmd ──> _site/
-                                     ├──> renderers/fair.py ──> _generated/bioschemas.html ────┘
-                                     │
-_template/*.yml (template mode) ─────┴──> renderers/fair.py ──> CITATION.cff, .zenodo.json, README.md
+landing/data/*.yml ──> generate_landing.py ──┬──> renderers/landing.py, footer.py ──> _generated/*.qmd ──┐
+  (validation)                               │                                                         ├──> index.qmd ──> _site/
+                                             └──> renderers/fair.py ──> _generated/bioschemas.html ────┘
+_template/*.yml (template mode) ──> footer
 ```
+
+The landing page does not write `CITATION.cff`, `.zenodo.json` or `README.md`: these describe the training instance, and are written by `scripts/render_course.py`.
 
 ### 3.1 Generated fragments
 
@@ -120,13 +119,13 @@ _template/*.yml (template mode) ─────┴──> renderers/fair.py ─�
 | `page-metadata.yml` | `course.title`, `course.subtitle` | `index.qmd` (`metadata-files`): browser tab title and meta description |
 | `bioschemas.html` | `course.yml`, `team.yml`, `website.yml` | `index.qmd` (`include-in-header`) |
 
-Do not edit files in `_generated/`. They are overwritten on every render.
+Do not edit files in `landing/_generated/`. They are overwritten on every render.
 
 The generated HTML uses the same classes as the original hand-written sections, so `styles.css` needs no changes. A card without content is left out: for example, the "Topics covered" card is not shown when `course.topics` is empty.
 
 ## 4. Data files
 
-### 4.1 `data/course.yml`
+### 4.1 `landing/data/course.yml`
 
 | Field | Required | Used for |
 |---|---|---|
@@ -146,9 +145,9 @@ The generated HTML uses the same classes as the original hand-written sections, 
 | `reuse.release_date` | No | The date of the first Zenodo release; its year is used in the citation |
 | `reuse.website_url`, `reuse.zenodo_communities`, `reuse.preferred_citation` | No | See [section 9](#9-fair-metadata) |
 
-Use the same title, description, keywords and learning outcomes as on the `release-YYMM` branches, so the landing page and the instances describe the same training.
+The README, citation and Zenodo columns above only apply to `data/course.yml` of the training instance, which has the same fields. Use the same title, description, keywords and learning outcomes in both files, so the landing page and the instances describe the same training.
 
-### 4.2 `data/team.yml`
+### 4.2 `landing/data/team.yml`
 
 | Field | Required | Notes |
 |---|---|---|
@@ -159,9 +158,9 @@ Use the same title, description, keywords and learning outcomes as on the `relea
 | `email`, `course_contact` | No | A course contact needs an email; listed as `contact` in `CITATION.cff` |
 | `citation_author` | No | `false` leaves the person out of the citation; they become a Zenodo contributor instead |
 
-Founders and contributors are shown in the two bottom cards. The instance roles (`Training lead`, `Instructor`) are not allowed on `main`.
+Founders and contributors are shown in the two bottom cards. The instance roles (`Training lead`, `Instructor`) are not allowed here. The citation and Zenodo authors come from `data/team.yml` of the training instance.
 
-### 4.3 `data/website.yml`
+### 4.3 `landing/data/website.yml`
 
 | Field | Notes |
 |---|---|
@@ -169,16 +168,16 @@ Founders and contributors are shown in the two bottom cards. The instance roles 
 | `hero.logos` | List of `src` and `alt` |
 | `labels` | `hero_view_current_label`, `hero_registration_open_label`, `instances_band_title`. Unknown keys are an error; a missing label gets its default |
 | `instances_band.image` | Decorative image of the "All training instances" banner |
-| `footer` | Same structure as on the `release-YYMM` branches: `organisation`, `licence`, `built_with`, `repository` |
+| `footer` | Same structure as in `data/website.yml` of the training instance: `organisation`, `licence`, `built_with`, `repository` |
 | `footer.repository.url` | Required; must be the GitHub address of the repository. Used to work out the website address |
 
-### 4.4 `data/instances.yml`
+### 4.4 `landing/data/instances.yml`
 
 The following rules are enforced:
 
 - Exactly one instance must have `status: current`.
 - The current instance must have `visible: true`.
-- Each `slug` must be unique and contain four digits. `0000` is allowed as the template placeholder; other slugs must be a valid `YYMM` value.
+- Each `slug` must be unique and contain four digits. `0000` is allowed as the template placeholder; other slugs must be a valid `YYMM` value. The slug is the `YYMM` of the instance's release tags and its `website.instance`.
 - A relative `instance_url` must correspond to its slug, for example `slug: "2605"` with `instance_url: "./2605/"`.
 - `registration_url` may be empty, relative, or use `http(s)`. Protocol-relative URLs such as `//example.org` are not allowed.
 - `sort_key` must be an integer and not a boolean.
@@ -204,11 +203,10 @@ Before pushing changes to `main`, run:
 
 ```bash
 python -m pytest -q
-quarto render
-cffconvert --validate      # optional: pip install cffconvert
+quarto render landing
 ```
 
-`quarto render` runs the generator, so it also updates `CITATION.cff`, `.zenodo.json` and `README.md`. Commit these files together with the data changes. To inspect the site, run `quarto preview`.
+`quarto render landing` runs the generator and renders `landing/_site/`. To inspect the page while editing the data files, run `python scripts/preview_landing.py`.
 
 ## 7. Validation
 
@@ -217,12 +215,12 @@ The generator stops the render with a message that explains how to fix the data:
 - **`course.yml`:** `title` and `description` are required; `learning_outcomes` and `keywords` must be non-empty lists; `topics`, `organizers` and `funding` must be lists when given; `reuse.doi` and `reuse.version_doi` must be valid DOIs when given; `reuse.release_date` must be a valid `YYYY-MM-DD` date when given; `reuse.licence` is required and must be recognised (or have `reuse.licence_id`).
 - **`team.yml`:** at least one member; every member needs a name, a non-empty list of allowed roles (`Founder`, `Contributor`) and an `affiliation`; `orcid` must be valid when given; a `course_contact` needs an email; at least one member must be a citation author.
 - **`website.yml`:** `template` must be `true` or `false`; each logo needs a `src`; `footer.repository.url` must be a GitHub repository address; `labels` may only contain the documented keys.
-- **`instances.yml`:** see [section 4.4](#44-datainstancesyml).
-- **`_template/`** (template mode only): `course.title` and `course.description` are required, and `team.yml` follows the same rules as `data/team.yml`.
+- **`instances.yml`:** see [section 4.4](#44-landingdatainstancesyml).
+- **`_template/`** (template mode only): `course.title` and `course.description` are required, and `team.yml` follows the same rules as `landing/data/team.yml`.
 
 ## 8. Relationship between instances and the landing page
 
-Training instance branches are not automatically discovered by the landing page. Creating and pushing `release-2605` publishes that instance, but does **not** add it to the landing page. Add it to `data/instances.yml` on `main`:
+Training instances are not automatically discovered by the landing page. Pushing the tag `v2605.1` publishes that instance, but does **not** add it to the landing page. Add it to `landing/data/instances.yml`:
 
 ```yaml
 - slug: "2605"
@@ -237,22 +235,22 @@ Training instance branches are not automatically discovered by the landing page.
 
 ## 9. FAIR metadata
 
-All FAIR metadata is generated by `scripts/renderers/fair.py`, called with `scope="course"`. On the `release-YYMM` branches the same file is called with the default `scope="instance"`.
+The landing page generates one FAIR output: the Bioschemas markup, with `scripts/renderers/fair.py` called with `scope="course"`. The training instance calls the same file with the default `scope="instance"`.
 
-| Output | Location | Purpose |
-|---|---|---|
-| `CITATION.cff` | Repository root | Citation metadata. GitHub's "Cite this repository" reads it from `main` |
-| `.zenodo.json` | Repository root | Zenodo metadata, used when a release is created from `main` |
-| Bioschemas JSON-LD | `_generated/bioschemas.html`, in the `<head>` | Discovery by training registries such as ELIXIR TeSS |
-| Generated README blocks | `README.md` | Training information for people browsing the repository |
+| Output | Location | Written by | Purpose |
+|---|---|---|---|
+| Bioschemas JSON-LD | `landing/_generated/bioschemas.html`, in the `<head>` | The landing page | Discovery by training registries such as ELIXIR TeSS |
+| `CITATION.cff` | Repository root | The training instance | Citation metadata. GitHub's "Cite this repository" reads it from `main` |
+| `.zenodo.json` | Repository root | The training instance | Zenodo metadata, used when a GitHub release is created from a release tag |
+| Generated README blocks | `README.md` | The training instance | Training information for people browsing the repository |
 
-Files are only rewritten when their content changes.
+There is one repository root, and a GitHub release archives the training instance, so the root files describe the instance, not the training as a whole.
 
 ### 9.1 Course scope
 
 Compared with a training instance:
 
-| | `scope="course"` (`main`) | `scope="instance"` (`release-YYMM`) |
+| | `scope="course"` (landing page) | `scope="instance"` (training instance) |
 |---|---|---|
 | Website | The landing page, `https://<owner>.github.io/<repo>/` | The instance website, `.../YYMM/` |
 | Version | `reuse.version`, only when given | `reuse.version`, or the instance id |
@@ -261,45 +259,43 @@ Compared with a training instance:
 
 The Course `@id` is always the landing page address with `#course`. It is the same on the landing page and on every instance page, so registries recognise all instances as runs of one training. It never changes, also not when a DOI is added: the concept DOI is given as `identifier`.
 
-The README blocks are the same as on the instance branches (`header`, `course-information`, `learning-outcomes`, `contributors`, `citation`, `licence`, `acknowledgements`). A README without markers is never changed.
-
 ### 9.2 Template mode
 
-In the template repository, `main` is both the template and an example landing page. `website.template` decides what the FAIR files describe:
+In the template repository, `main` is both the template and an example training. `website.template` in `landing/data/website.yml` and in `data/website.yml` decides what the landing page and the FAIR files describe:
 
 | | `template: true` | `template: false` |
 |---|---|---|
-| Template banner on the landing page | Shown | Hidden |
-| `CITATION.cff`, `.zenodo.json`, README blocks | The template, from `_template/course.yml` and `_template/team.yml` | The training, from `data/course.yml` and `data/team.yml` |
-| Bioschemas markup | The example training, from `data/` | The training, from `data/` |
+| Template banner on the landing page (`landing/data/website.yml`) | Shown | Hidden |
+| Landing page footer (`landing/data/website.yml`) | The template, from `_template/course.yml` | The training, from `landing/data/course.yml` |
+| `CITATION.cff`, `.zenodo.json`, README blocks (`data/website.yml`) | The template, from `_template/course.yml` and `_template/team.yml` | The training instance, from `data/course.yml` and `data/team.yml` |
+| Bioschemas markup on the landing page | None | The training, from `landing/data/` |
 
 `_template/course.yml` sets `reuse.upload_type: software`, so the template is archived on Zenodo as software and `CITATION.cff` uses the software citation message. Update `reuse.version` and `reuse.release_date` there before each template release.
 
-A training that adopts the template sets `template: false`, copies `docs/_template-README.md` over `README.md`, and can delete `_template/`.
+A training that adopts the template sets `template: false` in both files, copies `docs/_template-README.md` over `README.md`, and can delete `_template/`.
 
 ## 10. GitHub Actions
 
 ### Landing validation: `.github/workflows/validate-landing.yml`
 
-- runs on pull requests to `main`;
+- runs on pull requests to `main` that change the landing page, the scripts or the tests;
 - runs the tests;
-- renders the landing page;
+- renders the landing page and the training instance;
 - validates the generated `CITATION.cff` with `cffconvert`;
-- checks that raw YAML configuration does not leak into `_site`.
+- checks that raw YAML configuration does not leak into `landing/_site`.
 
 ### Landing deployment: `.github/workflows/deploy-landing.yml`
 
-- runs on pushes to `main`;
-- renders the landing page;
-- commits changed generated files (`CITATION.cff`, `.zenodo.json`, `README.md`) back to `main`. Commits pushed with the workflow token do not trigger a new run;
+- runs on pushes to `main` that change `landing/`, `_template/` or the scripts the landing page uses;
+- renders the landing page in `landing/`;
 - publishes only landing-owned files and directories to `gh-pages`.
 
+### Training instance deployment: `.github/workflows/deploy-instance.yml`
+
+On pushes to `main`, this workflow builds the training instance and commits the updated generated files (`CITATION.cff`, `.zenodo.json`, `README.md`) back to `main`; it only publishes the example instance `0000`. On a release tag `vYYMM.N` it publishes the instance to its own directory on `gh-pages`, for example `v2605.1 → gh-pages/2605/`. Publishing an instance does not republish the landing page. See `docs/_developer-SPEC.md`, section 14.
+
 > [!IMPORTANT]
-> If `main` is protected with a rule that blocks direct pushes, the "Commit generated metadata files" step fails. Either allow GitHub Actions to push to `main`, or remove the step and commit the generated files after rendering locally.
-
-### Training instance deployment: `.github/workflows/main.yml`
-
-On `release-*` branches, this workflow publishes the instance to its own directory on `gh-pages`, for example `release-2605 → gh-pages/2605/`. Updating an instance does not republish the landing page.
+> If `main` is protected with a rule that blocks direct pushes, the instance's "Commit generated metadata files" step fails. Either allow GitHub Actions to push to `main`, or remove the step and commit the generated files after rendering locally.
 
 ## 11. Deployment safety contract
 
@@ -310,17 +306,17 @@ The landing page and training instances share the same `gh-pages` branch. The la
 - never perform a root-level destructive sync such as `rsync -a --delete _site/ gh-pages/`;
 - preserve `.nojekyll` on `gh-pages`;
 - prevent raw configuration files from being published, and remove leaked configuration such as `gh-pages/data` or root YAML files;
-- use the shared `deploy-gh-pages` concurrency group for landing and instance deployments.
+- retry its push to `gh-pages` after a rebase, because an instance may be published at the same time.
 
 ## 12. Important maintenance rules
 
 1. Treat `gh-pages` as machine-managed output.
-2. Do not edit `_generated/*`, `CITATION.cff` or `.zenodo.json` manually.
-3. Keep `scripts/renderers/fair.py` and `scripts/renderers/footer.py` identical on `main` and `release-0000`. When you change one, copy it to the other branch.
+2. Do not edit `landing/_generated/*`, `CITATION.cff` or `.zenodo.json` manually.
+3. Remember that `scripts/renderers/fair.py` and `scripts/renderers/footer.py` are shared by the landing page and the training instance: check both after changing them.
 4. Keep raw YAML configuration out of the published site.
 5. Preserve `.nojekyll` on `gh-pages`, and do not introduce a root-level destructive deployment sync.
 6. Keep landing and instance deployments isolated.
-7. Update `data/instances.yml` on `main` when instance visibility, status or links change.
+7. Update `landing/data/instances.yml` when instance visibility, status or links change.
 8. Keep validation rules, the data file comments and this runbook aligned.
 
 ## 13. Deployment recovery
@@ -334,10 +330,8 @@ If a deployment assertion fails:
 
 Do not add a permanent assertion bypass to a workflow in order to make a failed deployment pass. If instance content has been affected, verify that the corresponding `gh-pages/YYMM/` directory remains intact before performing additional deployment operations.
 
-If the "Commit generated metadata files" step fails because `main` changed in the meantime, re-run the workflow.
-
 ## 14. Related documentation
 
 - [User Guide](https://scilifelab-training.github.io/scilifelab-training-template-user-guide/): instructions for training organisers.
 - [`landing-migration-map.md`](landing-migration-map.md): how the earlier landing page models map to the current data files.
-- `docs/_developer-SPEC.md` on `release-0000`: the training instance branches.
+- [`docs/_developer-SPEC.md`](../_developer-SPEC.md): the training instance, and how release tags publish it.

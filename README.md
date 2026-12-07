@@ -10,24 +10,32 @@ The published template is available at:
 
 The template provides:
 
-- a landing page with general information about a training, on the
-  `main` branch;
-- separate training instances, each maintained in a `release-YYMM`
-  branch;
-- automated publication of the landing page and training instances
-  through GitHub Pages;
+- a **landing page** with general information about a training, in the
+  `landing/` folder;
+- the **training instance** you're preparing: one time the training is
+  given, with its overview, schedule, content and information pages, in
+  the main folder of the repository;
+- **release tags** to publish each training instance: a tag such as
+  `v2706.1` publishes the training instance of June 2027 to its own
+  folder on GitHub Pages, and keeps it there as it was at that tag;
 - citation, archiving and discovery metadata (`CITATION.cff`,
   `.zenodo.json` and Bioschemas) generated from the same data files.
 
+Everything is on the `main` branch. There are no branches per training
+instance: each published training instance is a release tag.
+
 > [!IMPORTANT]
-> **On every branch, you only edit a few things:**
+> **You only edit a few things:**
 >
 > 1. **`README.md`**: a few short sections, after replacing this README
 >    with the [README template](docs/_template-README.md).
-> 2. **`data/`**: the information about the training.
-> 3. **`content/`** (training instances only): the training materials.
-> 4. **`instructors/`** (training instances only): notes for
->    instructors: timing, preparation and teaching notes.
+> 2. **`data/`**: the information about the training instance, such as
+>    the description, dates, team and schedule.
+> 3. **`content/`**: the training materials, one folder per module.
+> 4. **`instructors/`**: notes for instructors: timing, preparation and
+>    teaching notes for each module.
+> 5. **`landing/data/`**: the information about the training as a
+>    whole, for the landing page.
 >
 > Everything else (the website layout, styling and scripts) works as it
 > is. `CITATION.cff` and `.zenodo.json` are generated automatically from
@@ -41,36 +49,109 @@ The User Guide provides step-by-step instructions for:
 
 - creating your own copy of the template and previewing it on your computer;
 - setting up the landing page;
-- creating a training instance and adding your materials;
+- setting up a training instance, adding your materials, and publishing it with a release tag;
 - preparing your training materials for publication, citation, and reuse following FAIR principles.
 
-## Setting up the landing page
+## How publishing works
 
-The landing page is built from four data files:
+| What | Where in the repository | Published when | Published at |
+|---|---|---|---|
+| Landing page | `landing/` | you push a change to `landing/` on `main` | the root of the website |
+| Training instance | the main folder | you push a release tag `vYYMM.N`, for example `v2706.1` | its own folder, for example `/2706/` |
+| Example training instance `0000` | the main folder | you push to `main`, while `website.instance` is `"0000"` | `/0000/` |
 
-| File | Contents |
-|---|---|
-| `data/course.yml` | title, description, learning outcomes, keywords, topics, licence and DOI of the training |
-| `data/team.yml` | the founders and contributors of the training |
-| `data/website.yml` | logos, button labels, banner image and footer |
-| `data/instances.yml` | the training instances, and which one is current |
+The YYMM part of a release tag must match `website.instance` in
+`data/website.yml`. A push to `main` builds the training instance, to
+check it, and updates the generated files, but does not publish it.
+
+Each new release tag of the same training instance (`v2706.2`,
+`v2706.3`, ...) publishes it again, as it is at that tag. A training
+instance you've published stays online as it was, also after you've
+started preparing the next one on `main`.
+
+## Setting up your training
 
 When you start using the template for your own training:
 
-1. In `data/website.yml`, set `template: false`. This removes the
-   template banner, and makes `CITATION.cff` and `.zenodo.json` describe
-   your training instead of the template.
-2. Replace this README with the [README template](docs/_template-README.md):
+1. In `landing/data/website.yml` and in `data/website.yml`, set
+   `template: false`. This removes the template banners, and makes
+   `CITATION.cff` and `.zenodo.json` describe your training instead of
+   the template.
+2. In `data/website.yml`, set `instance` to the year and month of your
+   first training instance as YYMM, for example `"2706"` for June 2027.
+3. Replace this README with the [README template](docs/_template-README.md):
    copy the contents of `docs/_template-README.md` over `README.md`, and
    fill in the parts marked "Write this yourself". The other parts are
    filled in automatically from your data files.
-3. Fill in the data files.
-4. Push to `main`. GitHub Actions renders the landing page, updates the
-   generated files, and publishes the landing page.
+4. Fill in the data files in `landing/data/` and `data/`, the content
+   pages in `content/` and the instructor notes in `instructors/`.
+5. Add the training instance to `landing/data/instances.yml`, so the
+   landing page links to it. Publishing a training instance does not do
+   this automatically.
+6. Push to `main`. GitHub Actions publishes the landing page, builds the
+   training instance and updates the generated files.
+7. When the training instance is ready to be published, sync with
+   GitHub, so you have the updated generated files, then create and push
+   a release tag:
+
+   ```bash
+   git pull
+   git tag v2706.1
+   git push origin v2706.1
+   ```
+
+   GitHub Actions publishes the website to `gh-pages/2706/`.
 
 You can then delete the `_template/` folder: it contains the citation
 information of the template itself, which is only used while
 `template` is `true`.
+
+## The next training instance
+
+When you give the training again, keep working on `main`:
+
+1. In `data/website.yml`, set `instance` to the new year and month,
+   for example `"2711"`.
+2. In `data/course.yml`, under `reuse`, empty `version_doi` and
+   `release_date`: they belong to the earlier training instance.
+3. Update the data files, materials and instructor notes.
+4. Add the new training instance to `landing/data/instances.yml`, and
+   mark it as current.
+5. Publish it with a release tag, for example `v2711.1`.
+
+To fix something in a training instance you've already published,
+create a branch from its latest release tag, fix it there, and publish
+it with the next tag, for example `v2706.2`:
+
+```bash
+git switch -c fix-2706 v2706.1
+# make and commit your changes
+git tag v2706.2
+git push origin v2706.2
+```
+
+## FAIRification: DOIs and Zenodo
+
+Each training has one concept DOI, and every training instance you
+archive on Zenodo is a new version of it, with its own version DOI.
+
+Zenodo only archives GitHub **releases**, not plain tags. So you can
+push as many tags as you need to publish fixes to the website, and
+make a GitHub release only when you want to archive the training
+instance on Zenodo.
+
+1. **One-time setup:** a repository owner switches the repository on in
+   the GitHub section of their Zenodo account.
+2. On GitHub, create a release from the latest release tag of the
+   training instance, for example `v2706.1`. Zenodo archives it and
+   assigns a version DOI.
+3. Add the DOIs and release date to `reuse` in `data/course.yml`:
+   `doi` (the "Cite all versions" DOI, after the first release only),
+   `version_doi` and `release_date`. Add `doi` and `release_date` to
+   `landing/data/course.yml` too.
+
+Never create a release from a tag of the example training instance
+(`v0000.N`).
 
 ## Working locally
 
@@ -91,20 +172,28 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Preview the site with:
+Preview the training instance with:
 
 ```bash
 python scripts/preview.py
 ```
 
-This builds the generated files, starts the preview, and updates it
+Preview the landing page with:
+
+```bash
+python scripts/preview_landing.py
+```
+
+Each builds the generated files, starts the preview, and updates it
 whenever you save a data file. Stop it with Ctrl+C.
 
 ## Development and maintenance
 
 Technical documentation for developers and maintainers of the template
-is available in [`docs/developer/`](docs/developer/). This includes the
-landing page architecture, validation, generated files and deployment.
+is available in [`docs/_developer-SPEC.md`](docs/_developer-SPEC.md)
+(the training instance) and [`docs/developer/`](docs/developer/) (the
+landing page). This includes the architecture, validation, generated
+files and deployment.
 
 <!-- generated:contributors -->
 ## Contributors
@@ -128,8 +217,7 @@ scripts or documentation.
   [template repository](https://github.com/SciLifeLab-Training/scilifelab-training-template/issues).
 - **Propose a change:** fork the
   [template repository](https://github.com/SciLifeLab-Training/scilifelab-training-template)
-  and open a pull request. Changes to the landing page go to `main`,
-  and changes to the training instance pages go to `release-0000`.
+  and open a pull request against `main`.
 
 The [CONTRIBUTING.md](CONTRIBUTING.md) file in this repository is part
 of the template: it explains how to contribute to a **training** made

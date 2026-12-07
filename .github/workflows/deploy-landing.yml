@@ -1,3 +1,7 @@
+# Builds the landing page in the landing/ folder, and publishes it at
+# the root of the website, every time it changes on main. The training
+# instances are published by deploy-instance.yml, in their own folders.
+
 name: deploy-landing
 
 on:
@@ -6,16 +10,13 @@ on:
       - main
     paths:
       - '.github/workflows/deploy-landing.yml'
-      - '_quarto.yml'
-      - '_sections/**'
+      - 'landing/**'
       - '_template/**'
-      - 'data/**'
-      - 'img/**'
-      - 'index.qmd'
       - 'requirements.txt'
-      - 'scripts/**'
-      - 'styles.css'
-      - 'README.md'
+      - 'scripts/generate_landing.py'
+      - 'scripts/renderers/fair.py'
+      - 'scripts/renderers/footer.py'
+      - 'scripts/renderers/landing.py'
   workflow_dispatch:
 
 jobs:
@@ -24,13 +25,13 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: deploy-gh-pages
+      group: deploy-landing
       cancel-in-progress: true
     env:
       QUARTO_VERSION: '1.3.340'
 
     steps:
-      - name: Checkout main
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -51,24 +52,8 @@ jobs:
           version: ${{ env.QUARTO_VERSION }}
 
       - name: Render landing
+        working-directory: landing
         run: quarto render
-
-      - name: Commit generated metadata files
-        run: |
-          set -euo pipefail
-          git config user.email "do_not_email@example.com"
-          git config user.name "gh_action"
-
-          git add CITATION.cff .zenodo.json README.md
-
-          if git diff --cached --quiet; then
-            echo "Metadata files are up to date."
-            exit 0
-          fi
-
-          git commit -m "Update generated metadata files"
-          git pull --rebase origin main
-          git push origin HEAD:main
 
       - name: Checkout gh-pages
         uses: actions/checkout@v4
@@ -82,19 +67,19 @@ jobs:
           set -euo pipefail
 
           # Copy only known root files. Never use root-level --delete sync because
-          # gh-pages also stores release instance directories (e.g. 0000/, 2505/).
-          cp _site/index.html gh-pages/index.html
-          cp _site/styles.css gh-pages/styles.css
+          # gh-pages also stores the training instance directories (e.g. 0000/, 2505/).
+          cp landing/_site/index.html gh-pages/index.html
+          cp landing/_site/styles.css gh-pages/styles.css
 
           # The list of instances: older instances read it to show the
           # banner "This is an older instance of this training".
-          cp _generated/instances.json gh-pages/instances.json
+          cp landing/_generated/instances.json gh-pages/instances.json
 
           # Mirror landing-owned asset directories.
           for d in site_libs index_files img; do
-            if [ -d "_site/$d" ]; then
+            if [ -d "landing/_site/$d" ]; then
               mkdir -p "gh-pages/$d"
-              rsync -a --delete "_site/$d/" "gh-pages/$d/"
+              rsync -a --delete "landing/_site/$d/" "gh-pages/$d/"
             else
               rm -rf "gh-pages/$d"
             fi
@@ -139,4 +124,13 @@ jobs:
           fi
 
           git commit -m "Update landing page from main at $(date +%Y%m%d-%H%M%S)"
-          git push origin HEAD:gh-pages
+
+          # A training instance may have been published at the same
+          # time: take its changes along, and try again.
+          for attempt in 1 2 3; do
+            if git push origin HEAD:gh-pages; then
+              exit 0
+            fi
+            git pull --rebase origin gh-pages
+          done
+          exit 1

@@ -4,9 +4,31 @@ This document records how earlier landing page models map to the current data-dr
 
 1. **Legacy:** all content in `data/landing.yml`.
 2. **Quarto-first:** static content written directly in `_sections/*.qmd`, with only the instance links generated from `data/instances.yml` and `data/ui.yml`.
-3. **Data-driven (current):** all content in `data/*.yml`, with the same data model as the training instance branches. `_sections/*.qmd` are only shells that include generated fragments.
+3. **Data-driven:** all content in `data/*.yml`, with the same data model as the training instances. `_sections/*.qmd` are only shells that include generated fragments.
+4. **Release tags (current):** the data-driven landing page moved to the `landing/` folder on `main`, and the training instances moved from `release-YYMM` branches to the main folder of `main`, published with release tags `vYYMM.N`.
 
 It is retained as a reference for developers maintaining or migrating the template. For the current architecture, validation and deployment model, see the [Landing Page Maintenance Runbook](landing-runbook.md).
+
+## Branches to release tags
+
+Earlier versions of the template kept the landing page on `main` and each training instance on its own `release-YYMM` branch, published on every push to that branch. Now everything is on `main`, and a training instance is published by pushing a release tag.
+
+| Branch model | Release tag model | Notes |
+|---|---|---|
+| Landing page in the root of `main` | `landing/` on `main` | `data/`, `img/`, `_sections/`, `index.qmd`, `styles.css` and `_quarto.yml` moved into `landing/`. The scripts stay in `scripts/` |
+| `CITATION.cff`, `.zenodo.json`, README blocks generated from the landing page data | Generated from the training instance in `data/` | A GitHub release archives the training instance |
+| One `release-YYMM` branch per training instance | The main folder of `main`: the instance being prepared | Older instances stay published, and stay available as their tags |
+| Instance id from the branch name `release-YYMM` | `website.instance` in `data/website.yml` | Required, four digits |
+| Published on every push to `release-YYMM` | Published on every push of a tag `vYYMM.N` | Pushes to `main` build the instance and update the generated files, without publishing it (except the example instance `0000`) |
+| `.github/workflows/main.yml` on the instance branches | `.github/workflows/deploy-instance.yml` on `main` | |
+| Release tag on a `release-YYMM` branch, for Zenodo | GitHub release from a `vYYMM.N` tag | Zenodo only archives GitHub releases, so plain tags never create a Zenodo version |
+
+To migrate a training that uses the branch model:
+
+1. For each existing `release-YYMM` branch, create a tag on its latest commit, for example `git tag v2605.1 origin/release-2605`, and push the tags. Pushing a tag republishes that instance from the new workflow only once `main` has the new workflow and the tagged commit contains `website.instance`; until then the published `gh-pages/YYMM/` directories stay as they are.
+2. On `main`, move the landing page files into `landing/` as in the table above, and update `landing/_quarto.yml` to run `python ../scripts/generate_landing.py`.
+3. Copy the files of the latest training instance branch into the main folder of `main`, set `website.instance` in `data/website.yml`, and replace `.github/workflows/main.yml` with `deploy-instance.yml` and the other workflows from the current template.
+4. Once everything works, delete the `release-YYMM` branches. Their tags keep the history.
 
 ## Quarto-first to data-driven
 
@@ -24,7 +46,7 @@ To migrate an existing landing page, copy the content of each authored section i
 | `_sections/bottom-cards.qmd` (Founders) | `data/team.yml` (members with role `Founder`) | `given_names` and `family_names` |
 | `_sections/bottom-cards.qmd` (Contributors) | `data/team.yml` (members with role `Contributor`) | |
 | `_sections/instances-band.qmd` (decorative image) | `data/website.yml` (`instances_band.image`) | |
-| `_sections/footer.qmd` | `data/website.yml` (`footer`) | Same structure as on the instance branches |
+| `_sections/footer.qmd` | `data/website.yml` (`footer`) | Same structure as for the training instances |
 | `_sections/template-banner.qmd` | `data/website.yml` (`template`) | Shown only when `template: true` |
 | `data/ui.yml` | `data/website.yml` (`labels`) | Same three keys; `ui.yml` is removed |
 | Hand-written `CITATION.cff` | Generated from `data/` or, in template mode, `_template/` | Also `.zenodo.json`, README blocks and Bioschemas |

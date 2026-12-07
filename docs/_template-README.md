@@ -1,14 +1,12 @@
 <!--
-  README for the main branch of a training built with the
-  SciLifeLab Training Webpage Template.
+  README for a training built with the SciLifeLab Training Webpage Template.
 
   How to use this file:
-    How to use this file:
-    1. Set "template: false" in data/website.yml.
-    2. Copy this file over the README.md in the root of the main
-       branch (../README.md, one folder up from this file).
-    3. Fill in the parts marked "Write this yourself".
-    4. Delete this comment and the "Template" note below it.
+  1. Set "template: false" in data/website.yml.
+  2. Copy this file over the README.md in the main folder of your
+     repository (../README.md, one folder up from this file).
+  3. Fill in the parts marked "Write this yourself".
+  4. Delete this comment (if you don't want to include these instructions) and the "Template" note below it.
 
   The sections between the "generated" markers are filled in
   automatically from the data files in data/ every time the website
@@ -17,33 +15,41 @@
 -->
 
 > **Template:** copy this file over the [README.md](../README.md) in the
-> root of the main branch, then delete this note.
+> main folder of your repository, then delete this note.
 
 <!-- generated:header -->
 # Training title
 
 [![Licence](https://img.shields.io/badge/licence-CC_BY_4.0-blue)](https://creativecommons.org/licenses/by/4.0/)
 
-*Training subtitle*
+*Short subtitle describing the training.*
 
-Description of the content of the training. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer pharetra vehicula est non feugiat. Maecenas nec cursus eros, at consectetur enim. Ut tincidunt eros ipsum, ut tempor tortor eleifend eu. Aliquam hendrerit dui tristique felis faucibus semper. Integer placerat, mauris id tempus ultricies, felis magna ultricies risus, nec ullamcorper nisi justo ut mi. Duis scelerisque molestie sollicitudin.
+Provide a short description of the training, including its main topic, purpose, or focus.
 <!-- /generated:header -->
 
 <!-- Write this yourself -->
-
 This repository contains the website and teaching materials for this
-training. The `main` branch holds the landing page, which lists all
-instances of the training. Each `release-YYMM` branch holds one instance
-(one time the training is given) and is published as its own website.
-
+training. The `landing/` folder holds the
+[landing page](https://your-organisation.github.io/your-repository/),
+which lists all instances of the training. The main folder holds the
+training instance (one time the training is given) that is being
+prepared. Each training instance is published as its own website with a
+release tag, such as `v2706.1`: see the
+[tags of this repository](../../tags) for all published instances.
 <!-- End of write this yourself. -->
 
 <!-- generated:course-information -->
 ## Training information
 
-- **Website:** <https://scilifelab-training.github.io/scilifelab-training-template/>
+- **Website:** <https://your-organisation.github.io/your-repository/2505/>
+- **Dates:** 2026-01-01 – 2026-01-02
+- **Duration:** Number of days
+- **Mode:** Online / In-person / Hybrid
+- **Location:** Venue name or online
 - **Target audience:** Describe the intended participant group
-- **Language:** English
+- **Expertise level:** Beginner / Intermediate / Advanced
+- **Language:** Language the training is provided in
+- **Version:** 2505
 <!-- /generated:course-information -->
 
 <!-- generated:learning-outcomes -->
@@ -51,20 +57,38 @@ instances of the training. Each `release-YYMM` branch holds one instance
 
 After completing this training, participants will be able to:
 
-- Learning outcome 1
-- Learning outcome 2
-- Learning outcome 3
+- Add a learning outcome
+- Add another learning outcome
+- Add another learning outcome
 <!-- /generated:learning-outcomes -->
 
-## Training instances
+## Repository contents
+<!-- Write this yourself: describe the folders that matter for your training. -->
+```
+content/        training content pages, one folder per module
+instructors/    notes for instructors, one file per module
+data/           training information (team, schedule, ...)
+img/            images used on the website
+landing/        the landing page, with its own data/ folder
+```
 
-<!-- Write this yourself: the instances are listed on the landing page.
-     You can also list them here, with a link to each release-YYMM
-     branch and its website. -->
+- `content/`: the training materials, written in Markdown.
+- `instructors/`: notes for instructors teaching this training, such as
+  timing, preparation and teaching notes. Start with
+  [instructors/README.md](instructors/README.md).
+- `data/`: the information shown on the website and used for the
+  citation files, such as the training description, team and schedule.
+- `img/`: logos, photos and other images.
+- `landing/`: the landing page, which describes the training as a whole
+  and lists all training instances.
+<!-- End of write this yourself. -->
 
-See the landing page for all instances of this training. The materials
-of each instance are on its own `release-YYMM` branch.
 
+## Teaching this training instance
+<!-- Write this yourself, or delete this section. -->
+Want to teach this training yourself? The
+[instructor guide](instructors/README.md) describes the timing,
+preparation and setup, with notes for each module.
 <!-- End of write this yourself. -->
 
 <!-- generated:contributors -->
@@ -72,11 +96,13 @@ of each instance are on its own `release-YYMM` branch.
 
 | Name | Role | ORCID | Affiliation |
 |------|------|-------|-------------|
-| Firstname1 Lastname1 | Founder |  | Institution or organisation |
-| Firstname2 Lastname2 | Founder |  | Institution or organisation |
-| Firstname3 Lastname3 | Contributor |  | Institution or organisation |
-| Firstname4 Lastname4 | Contributor |  | Institution or organisation |
+| Firstname1 Lastname1 | Training lead | [0000-0000-0000-0000](https://orcid.org/0000-0000-0000-0000) | Institution or organisation |
+| Firstname2 Lastname2 | Training lead |  | Institution or organisation |
+| Firstname3 Lastname3 | Instructor |  | Institution or organisation |
+| Firstname4 Lastname4 | Contributor | [0000-0000-0000-0000](https://orcid.org/0000-0000-0000-0000) | Institution or organisation |
+| Firstname5 Lastname5 | Contributor |  | Institution or organisation |
 <!-- /generated:contributors -->
+
 
 ## Contributing
 
@@ -84,8 +110,7 @@ of each instance are on its own `release-YYMM` branch.
 
 Found a mistake, or have an idea for improving this training? You're
 welcome to contribute. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to
-report a problem or suggest a change, on the landing page or in the
-materials of a training instance.
+report a problem or suggest a change.
 
 <!-- End of write this yourself. -->
 
@@ -94,7 +119,7 @@ materials of a training instance.
 
 If you use these materials, please cite them as:
 
-> Lastname1, F.; Lastname2, F.; Lastname3, F.; Lastname4, F. Training title. https://scilifelab-training.github.io/scilifelab-training-template/
+> Lastname1, F.; Lastname2, F.; Lastname3, F. Training title. Version 2505. https://your-organisation.github.io/your-repository/2505/
 
 Citation metadata is available in [CITATION.cff](CITATION.cff).
 <!-- /generated:citation -->
@@ -105,7 +130,21 @@ Citation metadata is available in [CITATION.cff](CITATION.cff).
 Unless otherwise stated, the training materials are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 <!-- /generated:licence -->
 
+## Related resources
+<!-- Write this yourself, or delete this section. -->
+
+- Your training programme or organisation
+- Companion repositories or datasets
+
+<!-- End of write this yourself. -->
+
+
 <!-- generated:acknowledgements -->
+## Acknowledgements
+
+This training was funded by:
+
+- Name of funding organisation
 <!-- /generated:acknowledgements -->
 
 ---

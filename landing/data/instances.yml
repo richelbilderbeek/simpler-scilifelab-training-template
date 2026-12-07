@@ -1,15 +1,16 @@
 instances:
 
   # This file lists the training instances: each time the training is
-  # given. Each instance has its own release-YYMM branch and website.
+  # given. Each instance has its own website, published when you push
+  # a release tag for it, such as v2611.1.
   #
   # The instances listed here are shown as buttons in the
   # "All training instances" banner on the landing page. The instance
   # marked as current is also used for the buttons at the top of the page
   # ("Take me to the current instance" and "Register now").
   #
-  # Creating a release-YYMM branch does NOT add the instance here
-  # automatically: add it to this list yourself.
+  # Publishing a training instance does NOT add it here automatically:
+  # add it to this list yourself.
   #
   # The generator (scripts/generate_landing.py) checks this file and stops
   # the website from rendering if something is wrong.
@@ -29,8 +30,9 @@ instances:
   # ==================================================
   #
   # slug (required)
-  #   The year and month of the instance as YYMM, the same as in its branch
-  #   name. For example "2611" for the branch release-2611 (November 2026).
+  #   The year and month of the instance as YYMM, the same as
+  #   website.instance in data/website.yml and in its release tags. For
+  #   example "2611" for the tag v2611.1 (November 2026).
   #   "0000" is only used for the template's example instance.
   #
   # label (required)
@@ -42,7 +44,7 @@ instances:
   #   previous: an earlier instance. Its website shows the banner "This
   #   is an older instance of this training", with a link to the current
   #   instance. This happens by itself, as soon as the landing page is
-  #   published: nothing needs to change on the older instance's branch.
+  #   published: you don't need to publish the older instance again.
   #
   # visible (required)
   #   true: show the instance in the "All training instances" banner.

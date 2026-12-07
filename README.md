@@ -4,6 +4,23 @@ The SciLifeLab Training Webpage Template is a Quarto-based template for
 creating, publishing and maintaining FAIR, reusable training websites
 with GitHub Pages.
 
+> [!NOTE]
+> **This is a derived work.** This repository is a fork of the
+> [SciLifeLab Training Webpage Template](https://github.com/SciLifeLab-Training/scilifelab-training-template)
+> by **Ineke Luijten, Nina Norgren and Dimitris Panouris** of the
+> SciLifeLab Training Hub. They designed and built the template: its
+> landing page and training instance websites, data files, scripts,
+> FAIR metadata, workflows and documentation. **By far the most work in
+> this repository is theirs.**
+>
+> This fork, by Richel Bilderbeek with the help of Claude (an AI
+> assistant by Anthropic), only changes how training instances are
+> published: with release tags instead of `release-YYMM` branches, with
+> only the current training instance online, and with the landing page
+> moved into the `landing/` folder. See the commit history for the
+> exact changes. Please cite the original template, as described under
+> [Citation](#citation).
+
 The published template is available at:
 
 **[SciLifeLab Training Webpage Template](https://scilifelab-training.github.io/scilifelab-training-template/)**

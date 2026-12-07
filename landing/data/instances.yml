@@ -1,8 +1,9 @@
 instances:
 
   # This file lists the training instances: each time the training is
-  # given. Each instance has its own website, published when you push
-  # a release tag for it, such as v2611.1.
+  # given. Only the current instance has a website, published when you
+  # push a release tag for it, such as v2611.1. Earlier instances are
+  # kept as their release tags on GitHub.
   #
   # The instances listed here are shown as buttons in the
   # "All training instances" banner on the landing page. The instance
@@ -41,15 +42,13 @@ instances:
   #
   # status (required)
   #   current: the instance that is running now or coming up next.
-  #   previous: an earlier instance. Its website shows the banner "This
-  #   is an older instance of this training", with a link to the current
-  #   instance. This happens by itself, as soon as the landing page is
-  #   published: you don't need to publish the older instance again.
+  #   previous: an earlier instance. Its website is no longer online: link
+  #   to its release tag on GitHub instead (see instance_url).
   #
   # visible (required)
   #   true: show the instance in the "All training instances" banner.
-  #   false: hide it. The instance stays in this list and its website stays
-  #   online; it is only left out of the banner.
+  #   false: hide it. The instance stays in this list; it is only left
+  #   out of the banner.
   #
   # show_in_hero (optional, current instance only)
   #   true (default): show the "Take me to the current instance" button at
@@ -58,9 +57,13 @@ instances:
   #   do not want the current instance at the top of the page.
   #
   # instance_url (required)
-  #   The link to the instance's website: "./YYMM/" with the same YYMM as
-  #   the slug, for example "./2611/". A full web address
+  #   Current instance: the link to its website, "./YYMM/" with the same
+  #   YYMM as the slug, for example "./2611/". A full web address
   #   (https://...) is also allowed.
+  #   Previous instances: only the current instance is published as a
+  #   website, so link to the latest release tag of the earlier instance
+  #   on GitHub, where its materials can be browsed, for example
+  #   "https://github.com/organisation/repository/tree/v2605.2".
   #
   # registration_url (optional, current instance only)
   #   The link to the registration page or form. When filled in for the
@@ -82,6 +85,8 @@ instances:
   # 2. Change slug, label, instance_url and sort_key to the new instance.
   # 3. Give the new instance "status: current", and change the old current
   #    instance to "status: previous" (and "show_in_hero: false").
+  # 4. Change the instance_url of the old current instance to its latest
+  #    release tag on GitHub: its website is replaced by the new one.
   #
   # Keep the indentation exactly as in the examples: "- slug:" is indented
   # by two spaces, and the other fields of the entry by four.
@@ -100,7 +105,7 @@ instances:
     status: previous
     visible: true
     show_in_hero: false
-    instance_url: "./2505/"
+    instance_url: "https://github.com/SciLifeLab-Training/scilifelab-training-template/tree/v2505.2"
     registration_url: ""
     sort_key: 202505
 
@@ -109,6 +114,6 @@ instances:
     status: previous
     visible: false
     show_in_hero: false
-    instance_url: "./2411/"
+    instance_url: "https://github.com/SciLifeLab-Training/scilifelab-training-template/tree/v2411.1"
     registration_url: ""
     sort_key: 202411

@@ -30,7 +30,6 @@ from validators import (
 from writer import write_partial
 
 from renderers.template_banner import render_template_banner
-from renderers.previous_instance_banner import render_previous_instance_banner
 from renderers.page_title import render_page_title_script
 from renderers.welcome import render_welcome
 from renderers.navbar import (
@@ -134,11 +133,6 @@ def main():
     write_partial(
         "template-banner.qmd",
         render_template_banner(website),
-    )
-
-    write_partial(
-        "previous-instance-banner.qmd",
-        render_previous_instance_banner(website),
     )
 
     write_partial(

@@ -15,14 +15,17 @@ The template provides:
 - the **training instance** you're preparing: one time the training is
   given, with its overview, schedule, content and information pages, in
   the main folder of the repository;
-- **release tags** to publish each training instance: a tag such as
+- **release tags** to publish a training instance: a tag such as
   `v2706.1` publishes the training instance of June 2027 to its own
-  folder on GitHub Pages, and keeps it there as it was at that tag;
+  folder on GitHub Pages. Only one training instance, the current one,
+  is online at a time; earlier instances stay available as their release
+  tags on GitHub;
 - citation, archiving and discovery metadata (`CITATION.cff`,
   `.zenodo.json` and Bioschemas) generated from the same data files.
 
 Everything is on the `main` branch. There are no branches per training
-instance: each published training instance is a release tag.
+instance: each published training instance is a release tag, and
+anyone can browse an earlier one on GitHub, under **Tags**.
 
 > [!IMPORTANT]
 > **You only edit a few things:**
@@ -57,7 +60,7 @@ The User Guide provides step-by-step instructions for:
 | What | Where in the repository | Published when | Published at |
 |---|---|---|---|
 | Landing page | `landing/` | you push a change to `landing/` on `main` | the root of the website |
-| Training instance | the main folder | you push a release tag `vYYMM.N`, for example `v2706.1` | its own folder, for example `/2706/` |
+| Training instance | the main folder | you push a release tag `vYYMM.N`, for example `v2706.1` | its own folder, for example `/2706/`, replacing the website of any earlier instance |
 | Example training instance `0000` | the main folder | you push to `main`, while `website.instance` is `"0000"` | `/0000/` |
 
 The YYMM part of a release tag must match `website.instance` in
@@ -66,8 +69,11 @@ check it, and updates the generated files, but does not publish it.
 
 Each new release tag of the same training instance (`v2706.2`,
 `v2706.3`, ...) publishes it again, as it is at that tag. A training
-instance you've published stays online as it was, also after you've
-started preparing the next one on `main`.
+instance you've published stays online until you publish the next
+training instance: then its website is removed, and the new one takes
+its place. The earlier training instance stays available as its release
+tags, for example
+`https://github.com/ORGANISATION/REPOSITORY/tree/v2706.2`.
 
 ## Setting up your training
 
@@ -115,20 +121,19 @@ When you give the training again, keep working on `main`:
 2. In `data/course.yml`, under `reuse`, empty `version_doi` and
    `release_date`: they belong to the earlier training instance.
 3. Update the data files, materials and instructor notes.
-4. Add the new training instance to `landing/data/instances.yml`, and
-   mark it as current.
-5. Publish it with a release tag, for example `v2711.1`.
+4. Publish it with a release tag, for example `v2711.1`. This replaces
+   the website of the earlier training instance.
+5. Add the new training instance to `landing/data/instances.yml`, and
+   mark it as current. For the earlier instance, set `status: previous`,
+   and change its `instance_url` to its latest release tag on GitHub,
+   for example
+   `https://github.com/ORGANISATION/REPOSITORY/tree/v2706.2`.
 
-To fix something in a training instance you've already published,
-create a branch from its latest release tag, fix it there, and publish
-it with the next tag, for example `v2706.2`:
-
-```bash
-git switch -c fix-2706 v2706.1
-# make and commit your changes
-git tag v2706.2
-git push origin v2706.2
-```
+Only the current training instance is online, and a release tag never
+changes, so earlier training instances stay exactly as they were
+released. A correction goes into the current training instance. A
+release tag for an earlier training instance is refused: it would
+replace the website of the current one.
 
 ## FAIRification: DOIs and Zenodo
 

@@ -8,7 +8,12 @@
 # - Push a release tag vYYMM.N, for example v2706.1: renders the
 #   website as it is at that tag, and publishes it to the YYMM folder
 #   of the website, for example .../2706/. The YYMM part of the tag
-#   must match website.instance in data/website.yml.
+#   must match website.instance in data/website.yml, both at the tag
+#   and on main: a tag for an earlier training instance is refused.
+#
+# Only one training instance is published at a time: publishing one
+# removes the website of every other instance. Earlier instances stay
+# available as their release tags on GitHub.
 #
 # Tags that don't look like vYYMM.N, such as the template's own
 # release tags (v1.0.0), are ignored.
@@ -79,6 +84,16 @@ jobs:
               exit 1
             fi
 
+            # Only the current training instance (the one on main) is
+            # published: a tag for an earlier one would replace it.
+            git fetch --quiet --depth=1 origin main
+            current="$(git show origin/main:data/website.yml | python -c 'import sys, yaml; print(str((yaml.safe_load(sys.stdin) or {}).get("website", {}).get("instance") or "").strip())')"
+
+            if [[ "$tag_instance" != "$current" ]]; then
+              echo "::error::The tag $GITHUB_REF_NAME is for training instance $tag_instance, but the current training instance on main is \"$current\". Only the current training instance is published. Earlier training instances stay available as their release tags on GitHub."
+              exit 1
+            fi
+
             publish=true
           elif [[ "$instance" == "0000" ]]; then
             # The template's example instance is published from main,
@@ -129,14 +144,20 @@ jobs:
           path: gh-pages
           fetch-depth: 1
 
-      - name: Publish instance directory only
+      - name: Publish the instance, and remove earlier instances
         if: steps.output.outputs.publish == 'true'
         env:
           OUTPUT_DIR: ${{ steps.output.outputs.output_dir }}
         run: |
           set -euo pipefail
 
-          rm -rf "gh-pages/${OUTPUT_DIR}"
+          # Only one training instance is online at a time: remove the
+          # folders of all instances (four digits, YYMM), including this
+          # one, which is replaced below. The landing page files at the
+          # root are left alone.
+          find gh-pages -mindepth 1 -maxdepth 1 -type d -regextype posix-extended \
+            -regex 'gh-pages/[0-9]{4}' -print -exec rm -rf {} +
+
           mkdir -p "gh-pages/${OUTPUT_DIR}"
           rsync -a --delete _site/ "gh-pages/${OUTPUT_DIR}/"
           touch gh-pages/.nojekyll
@@ -152,7 +173,7 @@ jobs:
           git config user.email "do_not_email@example.com"
           git config user.name "gh_action"
 
-          git add "${OUTPUT_DIR}" .nojekyll
+          git add --all .
 
           if git diff --cached --quiet; then
             echo "No instance changes to publish."

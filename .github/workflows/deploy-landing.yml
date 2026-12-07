@@ -1,6 +1,7 @@
 # Builds the landing page in the landing/ folder, and publishes it at
-# the root of the website, every time it changes on main. The training
-# instances are published by deploy-instance.yml, in their own folders.
+# the root of the website, every time it changes on main. The current
+# training instance is published by deploy-instance.yml, in its own
+# folder.
 
 name: deploy-landing
 
@@ -71,9 +72,8 @@ jobs:
           cp landing/_site/index.html gh-pages/index.html
           cp landing/_site/styles.css gh-pages/styles.css
 
-          # The list of instances: older instances read it to show the
-          # banner "This is an older instance of this training".
-          cp landing/_generated/instances.json gh-pages/instances.json
+          # No longer used: only the current instance is published.
+          rm -f gh-pages/instances.json
 
           # Mirror landing-owned asset directories.
           for d in site_libs index_files img; do
@@ -110,7 +110,7 @@ jobs:
           git config user.email "do_not_email@example.com"
           git config user.name "gh_action"
 
-          git add index.html styles.css instances.json .nojekyll
+          git add index.html styles.css .nojekyll
           for path in site_libs index_files img; do
             if [ -e "$path" ]; then
               git add --all "$path"

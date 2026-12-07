@@ -9,7 +9,7 @@ It is intended for developers and maintainers of the SciLifeLab Training Webpage
 The published website consists of two layers:
 
 - the **landing page**, built from `landing/` on `main` and published at the root of the website;
-- individual **training instances**, each built from a release tag `vYYMM.N` and published in its own subdirectory.
+- the **current training instance**, built from a release tag `vYYMM.N` and published in its own subdirectory. Only one instance is published at a time; earlier instances are release tags on GitHub.
 
 | Source | Purpose | Published location |
 |---|---|---|
@@ -179,6 +179,7 @@ The following rules are enforced:
 - The current instance must have `visible: true`.
 - Each `slug` must be unique and contain four digits. `0000` is allowed as the template placeholder; other slugs must be a valid `YYMM` value. The slug is the `YYMM` of the instance's release tags and its `website.instance`.
 - A relative `instance_url` must correspond to its slug, for example `slug: "2605"` with `instance_url: "./2605/"`.
+- A previous instance can't have a relative `instance_url`: only the current instance is published, so a previous instance links to its release tag on GitHub, for example `https://github.com/<owner>/<repo>/tree/v2605.2`.
 - `registration_url` may be empty, relative, or use `http(s)`. Protocol-relative URLs such as `//example.org` are not allowed.
 - `sort_key` must be an integer and not a boolean.
 
@@ -220,7 +221,7 @@ The generator stops the render with a message that explains how to fix the data:
 
 ## 8. Relationship between instances and the landing page
 
-Training instances are not automatically discovered by the landing page. Pushing the tag `v2605.1` publishes that instance, but does **not** add it to the landing page. Add it to `landing/data/instances.yml`:
+Training instances are not automatically discovered by the landing page. Pushing the tag `v2605.1` publishes that instance, and removes the website of the previous instance, but does **not** update the landing page. Add the new instance to `landing/data/instances.yml`, and link the previous one to its latest release tag:
 
 ```yaml
 - slug: "2605"
@@ -231,6 +232,15 @@ Training instances are not automatically discovered by the landing page. Pushing
   instance_url: "./2605/"
   registration_url: ""
   sort_key: 202605
+
+- slug: "2511"
+  label: "November 2025"
+  status: previous
+  visible: true
+  show_in_hero: false
+  instance_url: "https://github.com/<owner>/<repo>/tree/v2511.2"
+  registration_url: ""
+  sort_key: 202511
 ```
 
 ## 9. FAIR metadata

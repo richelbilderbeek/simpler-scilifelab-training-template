@@ -11,16 +11,16 @@ This document describes implemented behaviour, not planned functionality. For ex
 The published website consists of two layers:
 
 - the **landing page**, built from `landing/` on `main` and published at the root of the website;
-- individual **training instances**, each built from a release tag `vYYMM.N` and published in its own subdirectory.
+- the **current training instance**, built from a release tag `vYYMM.N` and published in its own subdirectory. Only one instance is published at a time.
 
 | Source | Purpose | Published location |
 |---|---|---|
 | `main`, `landing/` | Landing page source | `/` |
 | `main`, main folder | The training instance being prepared (`website.instance` in `data/website.yml`) | Not published, except the example instance `0000` |
-| Tag `vYYMM.N` | One published version of training instance `YYMM` | `/YYMM/` |
+| Tag `vYYMM.N` | One published version of training instance `YYMM` | `/YYMM/`, replacing every other instance directory |
 | Branch `gh-pages` | Machine-managed published output | Entire published website |
 
-A training instance is one time a training is given. There are no branches per training instance: the main folder of `main` always holds the instance that is being prepared, and each published instance is a release tag. The tag's `YYMM` must match `website.instance` at the tagged commit. Each instance is self-contained: it has its own data files, content pages and generated metadata, and is deployed independently of the landing page and of other instances. A newer tag of the same instance (`vYYMM.N+1`) replaces `/YYMM/`.
+A training instance is one time a training is given. There are no branches per training instance: the main folder of `main` always holds the instance that is being prepared, and each published instance is a release tag. The tag's `YYMM` must match `website.instance` at the tagged commit. Each instance is self-contained: it has its own data files, content pages and generated metadata, and is deployed independently of the landing page. Only one instance is online at a time: publishing a tag removes every other `gh-pages/YYMM/` directory, and a newer tag of the same instance (`vYYMM.N+1`) replaces `/YYMM/`. Earlier instances remain available as their release tags on GitHub, which the landing page links to (see `docs/developer/landing-runbook.md`).
 
 > [!IMPORTANT]
 > Do not edit `gh-pages` directly during normal development. It contains machine-managed published output. Manual changes should only be made as part of a targeted recovery procedure (see [section 16](#16-deployment-recovery)).
@@ -571,6 +571,7 @@ Zenodo can only link grants from a fixed list of funders, identified by their fu
 3. Read `website.instance` from `data/website.yml`, and decide what to publish:
    - a tag `vYYMM.N` whose `YYMM` matches `website.instance`: publish to `YYMM/`;
    - a tag `vYYMM.N` whose `YYMM` does not match: fail, with an error that names both;
+   - a tag `vYYMM.N` whose `YYMM` does not match `website.instance` on `main`: fail, because only the current instance is published;
    - any other tag (such as the template's own `v1.0.0`): stop, without building;
    - `main` with `website.instance: "0000"`: publish the example instance to `0000/`;
    - `main` with any other instance: build only, without publishing.
@@ -582,7 +583,7 @@ Zenodo can only link grants from a fixed list of funders, identified by their fu
 
 Local development uses the same versions: Python 3.12 with `requirements.txt`, and Quarto 1.3.340.
 
-The instance deployment only writes to its own `gh-pages/YYMM/` directory. It never changes the landing page or other instances.
+The instance deployment only writes instance directories (four digits, `YYMM`) on `gh-pages`: it replaces its own and removes all others. It never changes the landing page files at the root.
 
 ## 15. Publishing a release on Zenodo
 
@@ -599,7 +600,7 @@ When `main` moves on to the next instance, empty `version_doi` and `release_date
 
 If an instance deployment fails or publishes incorrect output:
 
-1. Fix the problem and push a new tag for the same instance, for example `v2505.2`. The workflow replaces `gh-pages/YYMM/` completely. If `main` has already moved on to a newer instance, make the fix on a branch created from the instance's latest tag, and tag that.
+1. Fix the problem on `main` and push a new tag for the current instance, for example `v2505.2`. The workflow replaces `gh-pages/YYMM/` completely. Tags for earlier instances are refused, so an earlier instance can't be republished.
 2. If incorrect files were written outside `gh-pages/YYMM/`, remove only those files in a targeted cleanup commit on `gh-pages`.
 3. Check that the landing page and other `gh-pages/YYMM/` directories are intact.
 

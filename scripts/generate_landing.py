@@ -7,9 +7,6 @@ the data files in landing/data/, checks them, and writes:
 
 - the landing page sections to landing/_generated/ (included by
   landing/_sections/);
-- the list of instances to landing/_generated/instances.json, which is
-  published next to the landing page. Older instances read it to show
-  the banner "This is an older instance of this training";
 - the Bioschemas markup of the training to
   landing/_generated/bioschemas.html.
 
@@ -24,7 +21,6 @@ template itself, from the files in _template/.
 from __future__ import annotations
 
 import html
-import json
 import re
 import shutil
 import sys
@@ -70,7 +66,6 @@ TEMPLATE_DIR = REPOSITORY_ROOT / "_template"
 GENERATED_DIR = ROOT / "_generated"
 HERO_ACTIONS_FILE = GENERATED_DIR / "hero-actions.qmd"
 INSTANCES_BAND_FILE = GENERATED_DIR / "instances-band.qmd"
-INSTANCES_JSON_FILE = GENERATED_DIR / "instances.json"
 
 DOI_PATTERN = r"^(https?://(dx\.)?doi\.org/|doi:)?10\.\d{4,9}/\S+$"
 ORCID_PATTERN = r"^(https://orcid\.org/)?\d{4}-\d{4}-\d{4}-\d{3}[\dX]$"
@@ -293,6 +288,14 @@ def validate_instances_data(data: dict[str, Any]) -> list[dict[str, Any]]:
                 f"{context}.instance_url must match slug for relative links "
                 f"(expected './{slug}/', got {instance_url!r})."
             )
+        if status == "previous" and re.fullmatch(r"\./\d{4}/", instance_url):
+            raise ValidationError(
+                f"{context}.instance_url: only the current training instance "
+                "is published as a website, so an earlier instance can't link "
+                f"to {instance_url!r}. Link to its latest release tag on "
+                "GitHub instead, for example "
+                f"'https://github.com/organisation/repository/tree/v{slug}.1'."
+            )
 
         registration_url = raw.get("registration_url", "")
         if registration_url is None:
@@ -411,30 +414,6 @@ def write_generated_partials(
     )
     HERO_ACTIONS_FILE.write_text(hero_actions, encoding="utf-8")
     INSTANCES_BAND_FILE.write_text(instances_band, encoding="utf-8")
-    INSTANCES_JSON_FILE.write_text(
-        render_instances_json(instances), encoding="utf-8"
-    )
-
-
-def render_instances_json(instances: list[dict[str, Any]]) -> str:
-    """
-    The list of instances, published next to the landing page.
-
-    Each training instance reads it in the visitor's browser: an instance
-    listed as "previous" then shows the banner "This is an older instance
-    of this training", with a link to the current instance.
-    """
-
-    items = [
-        {
-            "slug": item["slug"],
-            "label": item["label"],
-            "status": item["status"],
-            "url": item["instance_url"],
-        }
-        for item in sorted(instances, key=lambda item: -item["sort_key"])
-    ]
-    return json.dumps({"instances": items}, indent=2, ensure_ascii=False) + "\n"
 
 # ---------------------------------------------------------
 # Course, team and website data

@@ -31,10 +31,10 @@ instances:
   # ==================================================
   #
   # slug (required)
-  #   The year and month of the instance as YYMM, the same as
+  #   The year and month of the instance as YYYYMM, the same as
   #   website.instance in data/website.yml and in its release tags. For
-  #   example "2611" for the tag v2026.11.1 (November 2026).
-  #   "0000" is only used for the template's example instance.
+  #   example "202611" for the tag v2026.11.1 (November 2026).
+  #   "000000" is only used for the template's example instance.
   #
   # label (required)
   #   The text on the instance's button, for example "November 2026".
@@ -57,8 +57,8 @@ instances:
   #   do not want the current instance at the top of the page.
   #
   # instance_url (required)
-  #   Current instance: the link to its website, "./YYMM/" with the same
-  #   YYMM as the slug, for example "./2611/". A full web address
+  #   Current instance: the link to its website, "./YYYYMM/" with the same
+  #   YYYYMM as the slug, for example "./202611/". A full web address
   #   (https://...) is also allowed.
   #   Previous instances: only the current instance is published as a
   #   website, so link to the latest release tag of the earlier instance
@@ -91,16 +91,16 @@ instances:
   # Keep the indentation exactly as in the examples: "- slug:" is indented
   # by two spaces, and the other fields of the entry by four.
 
-  - slug: "0000"
+  - slug: "000000"
     label: "September 2026"
     status: current
     visible: true
     show_in_hero: true
-    instance_url: "./0000/"
+    instance_url: "./000000/"
     registration_url: "https://example.org/registration"
     sort_key: 202609
 
-  - slug: "2505"
+  - slug: "202505"
     label: "May 2025"
     status: previous
     visible: true
@@ -109,7 +109,7 @@ instances:
     registration_url: ""
     sort_key: 202505
 
-  - slug: "2411"
+  - slug: "202411"
     label: "November 2024"
     status: previous
     visible: false

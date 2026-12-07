@@ -274,7 +274,7 @@ course:
     # automatically. Only fill one in if you want to change it.
 
     # The version of this training instance. When empty, the template
-    # uses website.instance in data/website.yml, for example 2706.
+    # uses website.instance in data/website.yml, for example 202706.
     version: ""
 
     # The web address of this training instance. When empty, the

@@ -77,12 +77,12 @@ The User Guide provides step-by-step instructions for:
 | What | Where in the repository | Published when | Published at |
 |---|---|---|---|
 | Landing page | `landing/` | you push a change to `landing/` on `main` | the root of the website |
-| Training instance | the main folder | you push a release tag `vYYYY.MM.N`, for example `v2027.06.1` | its own folder, for example `/2706/`, replacing the website of any earlier instance |
-| Example training instance `0000` | the main folder | you push to `main`, while `website.instance` is `"0000"` | `/0000/` |
+| Training instance | the main folder | you push a release tag `vYYYY.MM.N`, for example `v2027.06.1` | its own folder, for example `/202706/`, replacing the website of any earlier instance |
+| Example training instance `000000` | the main folder | you push to `main`, while `website.instance` is `"000000"` | `/000000/` |
 
 The year and month of a release tag must match `website.instance` in
 `data/website.yml`: the tag `v2027.06.1` is for the training instance
-`"2706"`. A push to `main` builds the training instance, to
+`"202706"`. A push to `main` builds the training instance, to
 check it, and updates the generated files, but does not publish it.
 
 Each new release tag of the same training instance (`v2027.06.2`,
@@ -102,7 +102,7 @@ When you start using the template for your own training:
    `CITATION.cff` and `.zenodo.json` describe your training instead of
    the template.
 2. In `data/website.yml`, set `instance` to the year and month of your
-   first training instance as YYMM, for example `"2706"` for June 2027.
+   first training instance as YYYYMM, for example `"202706"` for June 2027.
 3. Replace this README with the [README template](docs/_template-README.md):
    copy the contents of `docs/_template-README.md` over `README.md`, and
    fill in the parts marked "Write this yourself". The other parts are
@@ -124,7 +124,7 @@ When you start using the template for your own training:
    git push origin v2027.06.1
    ```
 
-   GitHub Actions publishes the website to `gh-pages/2706/`.
+   GitHub Actions publishes the website to `gh-pages/202706/`.
 
 You can then delete the `_template/` folder: it contains the citation
 information of the template itself, which is only used while
@@ -135,7 +135,7 @@ information of the template itself, which is only used while
 When you give the training again, keep working on `main`:
 
 1. In `data/website.yml`, set `instance` to the new year and month,
-   for example `"2711"`.
+   for example `"202711"`.
 2. In `data/course.yml`, under `reuse`, empty `version_doi` and
    `release_date`: they belong to the earlier training instance.
 3. Update the data files, materials and instructor notes.
@@ -174,7 +174,7 @@ instance on Zenodo.
    `landing/data/course.yml` too.
 
 Never create a release from a tag of the example training instance
-`0000`.
+`000000`.
 
 ## Working locally
 

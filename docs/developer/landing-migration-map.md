@@ -18,8 +18,8 @@ Earlier versions of the template kept the landing page on `main` and each traini
 | Landing page in the root of `main` | `landing/` on `main` | `data/`, `img/`, `_sections/`, `index.qmd`, `styles.css` and `_quarto.yml` moved into `landing/`. The scripts stay in `scripts/` |
 | `CITATION.cff`, `.zenodo.json`, README blocks generated from the landing page data | Generated from the training instance in `data/` | A GitHub release archives the training instance |
 | One `release-YYMM` branch per training instance | The main folder of `main`: the instance being prepared | Only the current instance is published; older instances are available as their tags |
-| Instance id from the branch name `release-YYMM` | `website.instance` in `data/website.yml` | Required, four digits |
-| Published on every push to `release-YYMM` | Published on every push of a tag `vYYYY.MM.N` | Pushes to `main` build the instance and update the generated files, without publishing it (except the example instance `0000`). Publishing removes the websites of all other instances |
+| Instance id from the branch name `release-YYMM` | `website.instance` in `data/website.yml` | Required, six digits (`YYYYMM`) |
+| Published on every push to `release-YYMM` | Published on every push of a tag `vYYYY.MM.N` | Pushes to `main` build the instance and update the generated files, without publishing it (except the example instance `000000`). Publishing removes the websites of all other instances |
 | Older instances show the banner "This is an older instance of this training", using `instances.json` | Older instances are not online | The banner, `website.previous_instance_banner` and `instances.json` are removed. In `landing/data/instances.yml`, previous instances link to their release tag |
 | `.github/workflows/main.yml` on the instance branches | `.github/workflows/deploy-instance.yml` on `main` | |
 | Release tag on a `release-YYMM` branch, for Zenodo | GitHub release from a `vYYYY.MM.N` tag | Zenodo only archives GitHub releases, so plain tags never create a Zenodo version |

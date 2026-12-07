@@ -41,7 +41,7 @@ release tag, such as `v2027.06.1`: see the
 <!-- generated:course-information -->
 ## Training information
 
-- **Website:** <https://your-organisation.github.io/your-repository/2505/>
+- **Website:** <https://your-organisation.github.io/your-repository/202505/>
 - **Dates:** 2026-01-01 – 2026-01-02
 - **Duration:** Number of days
 - **Mode:** Online / In-person / Hybrid
@@ -49,7 +49,7 @@ release tag, such as `v2027.06.1`: see the
 - **Target audience:** Describe the intended participant group
 - **Expertise level:** Beginner / Intermediate / Advanced
 - **Language:** Language the training is provided in
-- **Version:** 2505
+- **Version:** 202505
 <!-- /generated:course-information -->
 
 <!-- generated:learning-outcomes -->
@@ -119,7 +119,7 @@ report a problem or suggest a change.
 
 If you use these materials, please cite them as:
 
-> Lastname1, F.; Lastname2, F.; Lastname3, F. Training title. Version 2505. https://your-organisation.github.io/your-repository/2505/
+> Lastname1, F.; Lastname2, F.; Lastname3, F. Training title. Version 202505. https://your-organisation.github.io/your-repository/202505/
 
 Citation metadata is available in [CITATION.cff](CITATION.cff).
 <!-- /generated:citation -->

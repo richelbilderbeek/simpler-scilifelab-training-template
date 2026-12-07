@@ -17,10 +17,10 @@ def load_instances_fixture() -> dict:
 
 def make_instances(
     *,
-    current_slug: str = "2601",
-    current_url: str = "./2601/",
+    current_slug: str = "202601",
+    current_url: str = "./202601/",
     current_registration: str = "https://example.org/register",
-    previous_slug: str = "2511",
+    previous_slug: str = "202511",
     previous_visible: bool = True,
     previous_url: str = "https://github.com/organisation/repository/tree/v2025.11.1",
 ) -> dict:
@@ -97,20 +97,20 @@ def test_validate_instances_rejects_hidden_current() -> None:
 
 
 def test_validate_instances_rejects_invalid_slug_month() -> None:
-    data = make_instances(previous_slug="2599", previous_url="./2599/")
+    data = make_instances(previous_slug="202599", previous_url="./202599/")
     with pytest.raises(gl.ValidationError) as exc:
         gl.validate_instances_data(data)
     assert "month must be between 01 and 12" in str(exc.value)
 
 
 def test_validate_instances_accepts_absolute_instance_url() -> None:
-    data = make_instances(previous_url="https://example.org/2511/")
+    data = make_instances(previous_url="https://example.org/202511/")
     validated = gl.validate_instances_data(data)
-    assert validated[1]["instance_url"] == "https://example.org/2511/"
+    assert validated[1]["instance_url"] == "https://example.org/202511/"
 
 
 def test_validate_instances_rejects_relative_instance_url_slug_mismatch() -> None:
-    data = make_instances(previous_slug="2511", previous_url="./2411/")
+    data = make_instances(previous_slug="202511", previous_url="./202411/")
     with pytest.raises(gl.ValidationError) as exc:
         gl.validate_instances_data(data)
     assert "must match slug for relative links" in str(exc.value)
@@ -198,7 +198,7 @@ def test_write_generated_partials_writes_expected_files(tmp_path: Path, monkeypa
 
     assert hero_file.exists()
     assert band_file.exists()
-    assert "./2601/" in hero_file.read_text(encoding="utf-8")
+    assert "./202601/" in hero_file.read_text(encoding="utf-8")
     assert "Previous run" in band_file.read_text(encoding="utf-8")
 
 
@@ -238,3 +238,9 @@ def test_load_yaml_dict_points_at_unclosed_quote(tmp_path: Path) -> None:
         gl.load_yaml_dict(bad)
 
     assert "line 2" in str(excinfo.value)
+
+
+def test_validate_instances_rejects_four_digit_slug() -> None:
+    data = make_instances(current_slug="2601", current_url="./2601/")
+    with pytest.raises(gl.ValidationError, match="YYYYMM"):
+        gl.validate_instances_data(data)

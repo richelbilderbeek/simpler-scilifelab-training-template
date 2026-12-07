@@ -210,12 +210,15 @@ def _is_relative_url(value: str) -> bool:
 
 
 def _validate_slug(slug: str, context: str) -> None:
-    if not re.fullmatch(r"\d{4}", slug):
-        raise ValidationError(f"{context}.slug must be exactly 4 digits (got {slug!r}).")
-    if slug == "0000":
+    if not re.fullmatch(r"\d{6}", slug):
+        raise ValidationError(
+            f"{context}.slug must be the year and month as YYYYMM: exactly "
+            f"6 digits, for example '202706' (got {slug!r})."
+        )
+    if slug == "000000":
         return
 
-    month = int(slug[2:])
+    month = int(slug[4:])
     if month < 1 or month > 12:
         raise ValidationError(
             f"{context}.slug month must be between 01 and 12 (got {slug!r})."
@@ -223,12 +226,12 @@ def _validate_slug(slug: str, context: str) -> None:
 
 
 def _validate_instance_url(url: str, context: str) -> None:
-    if re.fullmatch(r"\./\d{4}/", url):
+    if re.fullmatch(r"\./\d{6}/", url):
         return
     if _is_http_url(url):
         return
     raise ValidationError(
-        f"{context}.instance_url must be './NNNN/' or an absolute http(s) URL."
+        f"{context}.instance_url must be './YYYYMM/' or an absolute http(s) URL."
     )
 
 
@@ -281,20 +284,20 @@ def validate_instances_data(data: dict[str, Any]) -> list[dict[str, Any]]:
         instance_url = _require_string(raw, "instance_url", context)
         _validate_instance_url(instance_url, context)
         if (
-            re.fullmatch(r"\./\d{4}/", instance_url)
+            re.fullmatch(r"\./\d{6}/", instance_url)
             and instance_url != f"./{slug}/"
         ):
             raise ValidationError(
                 f"{context}.instance_url must match slug for relative links "
                 f"(expected './{slug}/', got {instance_url!r})."
             )
-        if status == "previous" and re.fullmatch(r"\./\d{4}/", instance_url):
+        if status == "previous" and re.fullmatch(r"\./\d{6}/", instance_url):
             raise ValidationError(
                 f"{context}.instance_url: only the current training instance "
                 "is published as a website, so an earlier instance can't link "
                 f"to {instance_url!r}. Link to its latest release tag on "
                 "GitHub instead, for example "
-                f"'https://github.com/organisation/repository/tree/v20{slug[:2]}.{slug[2:]}.1'."
+                f"'https://github.com/organisation/repository/tree/v{slug[:4]}.{slug[4:]}.1'."
             )
 
         registration_url = raw.get("registration_url", "")

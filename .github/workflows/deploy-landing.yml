@@ -68,7 +68,7 @@ jobs:
           set -euo pipefail
 
           # Copy only known root files. Never use root-level --delete sync because
-          # gh-pages also stores the training instance directories (e.g. 0000/, 2505/).
+          # gh-pages also stores the training instance directory (e.g. 202505/).
           cp landing/_site/index.html gh-pages/index.html
           cp landing/_site/styles.css gh-pages/styles.css
 

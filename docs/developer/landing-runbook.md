@@ -14,8 +14,8 @@ The published website consists of two layers:
 | Source | Purpose | Published location |
 |---|---|---|
 | `main`, `landing/` | Landing page source | `/` |
-| `main`, main folder | The training instance being prepared | Not published, except the example instance `0000` |
-| Tag `vYYYY.MM.N` | One published version of training instance `YYMM` | `/YYMM/` |
+| `main`, main folder | The training instance being prepared | Not published, except the example instance `000000` |
+| Tag `vYYYY.MM.N` | One published version of training instance `YYYYMM` | `/YYYYMM/` |
 | Branch `gh-pages` | Machine-managed published output | Entire published website |
 
 The landing page and training instances are deployed independently but share the same `gh-pages` branch.
@@ -177,8 +177,8 @@ The following rules are enforced:
 
 - Exactly one instance must have `status: current`.
 - The current instance must have `visible: true`.
-- Each `slug` must be unique and contain four digits. `0000` is allowed as the template placeholder; other slugs must be a valid `YYMM` value. The slug is the year and month of the instance's release tags and its `website.instance`.
-- A relative `instance_url` must correspond to its slug, for example `slug: "2605"` with `instance_url: "./2605/"`.
+- Each `slug` must be unique and contain six digits. `000000` is allowed as the template placeholder; other slugs must be a valid `YYYYMM` value. The slug is the year and month of the instance's release tags and its `website.instance`.
+- A relative `instance_url` must correspond to its slug, for example `slug: "202605"` with `instance_url: "./202605/"`.
 - A previous instance can't have a relative `instance_url`: only the current instance is published, so a previous instance links to its release tag on GitHub, for example `https://github.com/<owner>/<repo>/tree/v2026.05.2`.
 - `registration_url` may be empty, relative, or use `http(s)`. Protocol-relative URLs such as `//example.org` are not allowed.
 - `sort_key` must be an integer and not a boolean.
@@ -224,16 +224,16 @@ The generator stops the render with a message that explains how to fix the data:
 Training instances are not automatically discovered by the landing page. Pushing the tag `v2026.05.1` publishes that instance, and removes the website of the previous instance, but does **not** update the landing page. Add the new instance to `landing/data/instances.yml`, and link the previous one to its latest release tag:
 
 ```yaml
-- slug: "2605"
+- slug: "202605"
   label: "May 2026"
   status: current
   visible: true
   show_in_hero: true
-  instance_url: "./2605/"
+  instance_url: "./202605/"
   registration_url: ""
   sort_key: 202605
 
-- slug: "2511"
+- slug: "202511"
   label: "November 2025"
   status: previous
   visible: true
@@ -262,7 +262,7 @@ Compared with a training instance:
 
 | | `scope="course"` (landing page) | `scope="instance"` (training instance) |
 |---|---|---|
-| Website | The landing page, `https://<owner>.github.io/<repo>/` | The instance website, `.../YYMM/` |
+| Website | The landing page, `https://<owner>.github.io/<repo>/` | The instance website, `.../YYYYMM/` |
 | Version | `reuse.version`, only when given | `reuse.version`, or the instance id |
 | DOI | `reuse.version_doi`, or the concept DOI `reuse.doi` | The same |
 | Bioschemas | The Course only, with `inLanguage` and `funder` | The Course with this CourseInstance |
@@ -302,7 +302,7 @@ A training that adopts the template sets `template: false` in both files, copies
 
 ### Training instance deployment: `.github/workflows/deploy-instance.yml`
 
-On pushes to `main`, this workflow builds the training instance and commits the updated generated files (`CITATION.cff`, `.zenodo.json`, `README.md`) back to `main`; it only publishes the example instance `0000`. On a release tag `vYYYY.MM.N` it publishes the instance to its own directory on `gh-pages`, for example `v2026.05.1 → gh-pages/2605/`. Publishing an instance does not republish the landing page. See `docs/_developer-SPEC.md`, section 14.
+On pushes to `main`, this workflow builds the training instance and commits the updated generated files (`CITATION.cff`, `.zenodo.json`, `README.md`) back to `main`; it only publishes the example instance `000000`. On a release tag `vYYYY.MM.N` it publishes the instance to its own directory on `gh-pages`, for example `v2026.05.1 → gh-pages/202605/`. Publishing an instance does not republish the landing page. See `docs/_developer-SPEC.md`, section 14.
 
 > [!IMPORTANT]
 > If `main` is protected with a rule that blocks direct pushes, the instance's "Commit generated metadata files" step fails. Either allow GitHub Actions to push to `main`, or remove the step and commit the generated files after rendering locally.
@@ -338,7 +338,7 @@ If a deployment assertion fails:
 3. If an incorrect artifact has already been written to `gh-pages`, remove only the affected artifact using a targeted cleanup commit.
 4. Re-run the deployment from `main` to restore the expected landing page output.
 
-Do not add a permanent assertion bypass to a workflow in order to make a failed deployment pass. If instance content has been affected, verify that the corresponding `gh-pages/YYMM/` directory remains intact before performing additional deployment operations.
+Do not add a permanent assertion bypass to a workflow in order to make a failed deployment pass. If instance content has been affected, verify that the corresponding `gh-pages/YYYYMM/` directory remains intact before performing additional deployment operations.
 
 ## 14. Related documentation
 

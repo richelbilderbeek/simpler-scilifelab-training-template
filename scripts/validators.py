@@ -197,10 +197,12 @@ def validate_website(website):
 
     instance = str(website.get("instance") or "").strip()
 
-    if not re.match(r"^\d{4}$", instance):
+    if not re.match(r"^\d{6}$", instance) or (
+        instance != "000000" and not 1 <= int(instance[4:]) <= 12
+    ):
         raise ValueError(
             "website.instance must be the year and month of this training "
-            'instance as YYMM, in quotes, for example "2706" for June 2027'
+            'instance as YYYYMM, in quotes, for example "202706" for June 2027'
         )
 
 

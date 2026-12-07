@@ -13,7 +13,7 @@ website:
   # ==================================================
   #
   # true: this is the template's example training instance (instance
-  # "0000"). The overview page shows the "Want to use this template?"
+  # "000000"). The overview page shows the "Want to use this template?"
   # banner.
   #
   # false: this is a training instance of your own training. Set this
@@ -26,24 +26,25 @@ website:
   # Training instance
   # ==================================================
   #
-  # The year and month of this training instance as YYMM, in quotes.
-  # For example "2706" for a training given in June 2027.
+  # The year and month of this training instance as YYYYMM, in quotes.
+  # For example "202706" for a training given in June 2027.
   #
   # It decides:
   #   - the address of the website: the instance is published in the
-  #     folder with this name, for example .../2706/. Only one training
+  #     folder with this name, for example .../202706/. Only one training
   #     instance is published at a time: publishing this one removes
   #     the website of the previous one. Earlier instances stay
   #     available as their release tags on GitHub.
   #   - the release tags of this instance: v2027.06.1, v2027.06.2 and so on.
-  #     A tag whose YYMM doesn't match this value is not published.
+  #     A tag whose year and month don't match this value is not
+  #     published.
   #   - the version on Zenodo, unless reuse.version in course.yml is set.
   #
-  # "0000" is the template's example training instance. Change it when
+  # "000000" is the template's example training instance. Change it when
   # you set up your first training instance, and again each time you
   # start preparing the next one.
 
-  instance: "0000"
+  instance: "000000"
 
   # ==================================================
   # Navbar

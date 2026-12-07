@@ -15,7 +15,7 @@ take a "scope":
 
 - scope="instance" (default): the training instance in the main
   folder. The website is the instance website, the version defaults
-  to the instance id (YYMM, website.instance in data/website.yml),
+  to the instance id (YYYYMM, website.instance in data/website.yml),
   and the Bioschemas markup is a Course with this CourseInstance.
 - scope="course": the training as a whole, on the landing page.
   The website is the landing page, the version is only set when
@@ -134,7 +134,7 @@ DOI_PATTERN = re.compile(r"^10\.\d{4,9}/\S+$")
 ORCID_PATTERN = re.compile(
     r"^https://orcid\.org/\d{4}-\d{4}-\d{4}-\d{3}[\dX]$"
 )
-INSTANCE_PATTERN = re.compile(r"^\d{4}$")
+INSTANCE_PATTERN = re.compile(r"^\d{6}$")
 WEBSITE_FILE = Path(__file__).resolve().parents[2] / "data" / "website.yml"
 
 
@@ -460,12 +460,12 @@ def licence_url(course):
 
 def instance_id():
     """
-    Return the instance id (YYMM) of the training instance in the
+    Return the instance id (YYYYMM) of the training instance in the
     main folder: website.instance in data/website.yml, for example
-    "2706". Returns "" when it is missing or not four digits.
+    "202706". Returns "" when it is missing or not six digits.
 
     The instance id is also the folder the instance is published in,
-    and the year and month of its release tags: v2027.06.1 for "2706".
+    and the year and month of its release tags: v2027.06.1 for "202706".
     """
 
     try:
@@ -561,7 +561,7 @@ def website_url(course, website):
     the GitHub repository URL:
 
     - for a training instance, the instance website, e.g.
-      https://organisation.github.io/repository/2505/
+      https://organisation.github.io/repository/202505/
     - for the training as a whole (scope="course"), the landing
       page, e.g. https://organisation.github.io/repository/
     """
@@ -1469,11 +1469,11 @@ def render_bioschemas(course, team, website):
     block: a Course with this CourseInstance, or only the Course for
     the training as a whole (scope="course").
 
-    Returns "" for the template's example instance (instance "0000"),
+    Returns "" for the template's example instance (instance "000000"),
     which should not be listed as a real course.
     """
 
-    if not _course_scope() and instance_id() == "0000":
+    if not _course_scope() and instance_id() == "000000":
         return ""
 
     # The instance has its own page; the course is shared by all instances.

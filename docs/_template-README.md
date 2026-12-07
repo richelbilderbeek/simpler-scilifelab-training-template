@@ -34,7 +34,7 @@ training. The `landing/` folder holds the
 which lists all instances of the training. The main folder holds the
 training instance (one time the training is given) that is being
 prepared. Each training instance is published as its own website with a
-release tag, such as `v2706.1`: see the
+release tag, such as `v2027.06.1`: see the
 [tags of this repository](../../tags) for all published instances.
 <!-- End of write this yourself. -->
 

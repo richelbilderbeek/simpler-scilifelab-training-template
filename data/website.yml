@@ -35,7 +35,7 @@ website:
   #     instance is published at a time: publishing this one removes
   #     the website of the previous one. Earlier instances stay
   #     available as their release tags on GitHub.
-  #   - the release tags of this instance: v2706.1, v2706.2 and so on.
+  #   - the release tags of this instance: v2027.06.1, v2027.06.2 and so on.
   #     A tag whose YYMM doesn't match this value is not published.
   #   - the version on Zenodo, unless reuse.version in course.yml is set.
   #

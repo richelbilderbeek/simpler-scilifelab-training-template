@@ -22,7 +22,7 @@ def make_instances(
     current_registration: str = "https://example.org/register",
     previous_slug: str = "2511",
     previous_visible: bool = True,
-    previous_url: str = "https://github.com/organisation/repository/tree/v2511.1",
+    previous_url: str = "https://github.com/organisation/repository/tree/v2025.11.1",
 ) -> dict:
     return {
         "instances": [

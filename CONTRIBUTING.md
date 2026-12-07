@@ -14,10 +14,10 @@ Everything is on the `main` branch:
 | the main folder | The training instance that is being prepared: the website and materials for the next time the training is given |
 
 Each training instance that has been given is published with a release
-tag, for example `v2705.1` for the training in May 2027. See the tags of
+tag, for example `v2027.05.1` for the training in May 2027. See the tags of
 this repository for all of them. A tag can't be changed: a correction to
 an earlier training instance is published with a new tag, such as
-`v2705.2`.
+`v2027.05.2`.
 
 ## Reporting a problem or suggesting an improvement
 
@@ -26,7 +26,7 @@ like to change, and where:
 
 - for the landing page, say so;
 - for a training instance, give its date or release tag and the page, for
-  example `v2705.1`, Module 2.
+  example `v2027.05.1`, Module 2.
 
 ## Making a change
 

@@ -33,7 +33,7 @@ The template provides:
   given, with its overview, schedule, content and information pages, in
   the main folder of the repository;
 - **release tags** to publish a training instance: a tag such as
-  `v2706.1` publishes the training instance of June 2027 to its own
+  `v2027.06.1` publishes the training instance of June 2027 to its own
   folder on GitHub Pages. Only one training instance, the current one,
   is online at a time; earlier instances stay available as their release
   tags on GitHub;
@@ -77,20 +77,21 @@ The User Guide provides step-by-step instructions for:
 | What | Where in the repository | Published when | Published at |
 |---|---|---|---|
 | Landing page | `landing/` | you push a change to `landing/` on `main` | the root of the website |
-| Training instance | the main folder | you push a release tag `vYYMM.N`, for example `v2706.1` | its own folder, for example `/2706/`, replacing the website of any earlier instance |
+| Training instance | the main folder | you push a release tag `vYYYY.MM.N`, for example `v2027.06.1` | its own folder, for example `/2706/`, replacing the website of any earlier instance |
 | Example training instance `0000` | the main folder | you push to `main`, while `website.instance` is `"0000"` | `/0000/` |
 
-The YYMM part of a release tag must match `website.instance` in
-`data/website.yml`. A push to `main` builds the training instance, to
+The year and month of a release tag must match `website.instance` in
+`data/website.yml`: the tag `v2027.06.1` is for the training instance
+`"2706"`. A push to `main` builds the training instance, to
 check it, and updates the generated files, but does not publish it.
 
-Each new release tag of the same training instance (`v2706.2`,
-`v2706.3`, ...) publishes it again, as it is at that tag. A training
+Each new release tag of the same training instance (`v2027.06.2`,
+`v2027.06.3`, ...) publishes it again, as it is at that tag. A training
 instance you've published stays online until you publish the next
 training instance: then its website is removed, and the new one takes
 its place. The earlier training instance stays available as its release
 tags, for example
-`https://github.com/ORGANISATION/REPOSITORY/tree/v2706.2`.
+`https://github.com/ORGANISATION/REPOSITORY/tree/v2027.06.2`.
 
 ## Setting up your training
 
@@ -119,8 +120,8 @@ When you start using the template for your own training:
 
    ```bash
    git pull
-   git tag v2706.1
-   git push origin v2706.1
+   git tag v2027.06.1
+   git push origin v2027.06.1
    ```
 
    GitHub Actions publishes the website to `gh-pages/2706/`.
@@ -138,13 +139,13 @@ When you give the training again, keep working on `main`:
 2. In `data/course.yml`, under `reuse`, empty `version_doi` and
    `release_date`: they belong to the earlier training instance.
 3. Update the data files, materials and instructor notes.
-4. Publish it with a release tag, for example `v2711.1`. This replaces
+4. Publish it with a release tag, for example `v2027.11.1`. This replaces
    the website of the earlier training instance.
 5. Add the new training instance to `landing/data/instances.yml`, and
    mark it as current. For the earlier instance, set `status: previous`,
    and change its `instance_url` to its latest release tag on GitHub,
    for example
-   `https://github.com/ORGANISATION/REPOSITORY/tree/v2706.2`.
+   `https://github.com/ORGANISATION/REPOSITORY/tree/v2027.06.2`.
 
 Only the current training instance is online, and a release tag never
 changes, so earlier training instances stay exactly as they were
@@ -165,7 +166,7 @@ instance on Zenodo.
 1. **One-time setup:** a repository owner switches the repository on in
    the GitHub section of their Zenodo account.
 2. On GitHub, create a release from the latest release tag of the
-   training instance, for example `v2706.1`. Zenodo archives it and
+   training instance, for example `v2027.06.1`. Zenodo archives it and
    assigns a version DOI.
 3. Add the DOIs and release date to `reuse` in `data/course.yml`:
    `doi` (the "Cite all versions" DOI, after the first release only),
@@ -173,7 +174,7 @@ instance on Zenodo.
    `landing/data/course.yml` too.
 
 Never create a release from a tag of the example training instance
-(`v0000.N`).
+`0000`.
 
 ## Working locally
 

@@ -20,7 +20,7 @@ def test_instance_id_from_data_file(tmp_path, monkeypatch):
     assert fair.instance_id() == "2706"
 
 
-@pytest.mark.parametrize("value", ['""', '"27-06"', '"v2706.1"', '"release-2706"'])
+@pytest.mark.parametrize("value", ['""', '"27-06"', '"v2027.06.1"', '"release-2706"'])
 def test_instance_id_must_be_four_digits(tmp_path, monkeypatch, value):
     write_website(tmp_path, monkeypatch, f"website:\n  instance: {value}\n")
     assert fair.instance_id() == ""
@@ -28,7 +28,7 @@ def test_instance_id_must_be_four_digits(tmp_path, monkeypatch, value):
 
 def test_instance_id_ignores_the_git_ref(tmp_path, monkeypatch):
     write_website(tmp_path, monkeypatch, 'website:\n  instance: "2706"\n')
-    monkeypatch.setenv("GITHUB_REF_NAME", "v2711.1")
+    monkeypatch.setenv("GITHUB_REF_NAME", "v2027.11.1")
     assert fair.instance_id() == "2706"
 
 

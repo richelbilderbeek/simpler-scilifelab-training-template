@@ -294,7 +294,7 @@ def validate_instances_data(data: dict[str, Any]) -> list[dict[str, Any]]:
                 "is published as a website, so an earlier instance can't link "
                 f"to {instance_url!r}. Link to its latest release tag on "
                 "GitHub instead, for example "
-                f"'https://github.com/organisation/repository/tree/v{slug}.1'."
+                f"'https://github.com/organisation/repository/tree/v20{slug[:2]}.{slug[2:]}.1'."
             )
 
         registration_url = raw.get("registration_url", "")

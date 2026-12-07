@@ -2,7 +2,7 @@ instances:
 
   # This file lists the training instances: each time the training is
   # given. Only the current instance has a website, published when you
-  # push a release tag for it, such as v2611.1. Earlier instances are
+  # push a release tag for it, such as v2026.11.1. Earlier instances are
   # kept as their release tags on GitHub.
   #
   # The instances listed here are shown as buttons in the
@@ -33,7 +33,7 @@ instances:
   # slug (required)
   #   The year and month of the instance as YYMM, the same as
   #   website.instance in data/website.yml and in its release tags. For
-  #   example "2611" for the tag v2611.1 (November 2026).
+  #   example "2611" for the tag v2026.11.1 (November 2026).
   #   "0000" is only used for the template's example instance.
   #
   # label (required)
@@ -63,7 +63,7 @@ instances:
   #   Previous instances: only the current instance is published as a
   #   website, so link to the latest release tag of the earlier instance
   #   on GitHub, where its materials can be browsed, for example
-  #   "https://github.com/organisation/repository/tree/v2605.2".
+  #   "https://github.com/organisation/repository/tree/v2026.05.2".
   #
   # registration_url (optional, current instance only)
   #   The link to the registration page or form. When filled in for the
@@ -105,7 +105,7 @@ instances:
     status: previous
     visible: true
     show_in_hero: false
-    instance_url: "https://github.com/SciLifeLab-Training/scilifelab-training-template/tree/v2505.2"
+    instance_url: "https://github.com/SciLifeLab-Training/scilifelab-training-template/tree/v2025.05.2"
     registration_url: ""
     sort_key: 202505
 
@@ -114,6 +114,6 @@ instances:
     status: previous
     visible: false
     show_in_hero: false
-    instance_url: "https://github.com/SciLifeLab-Training/scilifelab-training-template/tree/v2411.1"
+    instance_url: "https://github.com/SciLifeLab-Training/scilifelab-training-template/tree/v2024.11.1"
     registration_url: ""
     sort_key: 202411

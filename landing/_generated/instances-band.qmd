@@ -4,5 +4,5 @@ All training instances
 
 ::: {.instance-grid .instance-grid--band}
 - [September 2026](<./0000/>){.instance-pill .instance-pill--current}
-- [May 2025](<https://github.com/SciLifeLab-Training/scilifelab-training-template/tree/v2505.2>){.instance-pill}
+- [May 2025](<https://github.com/SciLifeLab-Training/scilifelab-training-template/tree/v2025.05.2>){.instance-pill}
 :::

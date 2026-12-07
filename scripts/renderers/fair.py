@@ -465,7 +465,7 @@ def instance_id():
     "2706". Returns "" when it is missing or not four digits.
 
     The instance id is also the folder the instance is published in,
-    and the YYMM part of its release tags, for example v2706.1.
+    and the year and month of its release tags: v2027.06.1 for "2706".
     """
 
     try:

@@ -13,7 +13,7 @@ with GitHub Pages.
 > FAIR metadata, workflows and documentation. **By far the most work in
 > this repository is theirs.**
 >
-> This fork, by Richel Bilderbeek with the help of Claude (an AI
+> This fork, by Richèl Bilderbeek with the help of Claude (an AI
 > assistant by Anthropic), only simplifies how training instances are
 > published: there are no `release-YYMM` branches, only the current
 > training instance on `main` is online, and the landing page is moved

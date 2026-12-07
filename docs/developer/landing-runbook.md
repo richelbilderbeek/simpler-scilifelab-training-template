@@ -265,6 +265,7 @@ A training that adopts the template sets `template: false` in both files, copies
 
 - runs on pushes to `main` that change `landing/`, `_template/` or the scripts the landing page uses;
 - renders the landing page in `landing/`;
+- creates the `gh-pages` branch with one empty commit if it doesn't exist yet;
 - publishes only landing-owned files and directories to `gh-pages`.
 
 ### Training instance deployment: `.github/workflows/deploy-instance.yml`

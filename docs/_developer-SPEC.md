@@ -571,7 +571,7 @@ Zenodo can only link grants from a fixed list of funders, identified by their fu
 4. Set up Quarto 1.3.340 (pinned, the same as for the landing page).
 5. Render the instance site (`quarto render`, which runs the pre-render script).
 6. Commit changed generated metadata files (`CITATION.cff`, `.zenodo.json`, `README.md`) back to `main`. Commits pushed with the workflow token do not trigger a new run.
-7. Check out `gh-pages`, remove every instance directory (`YYYYMM`, and `YYMM` from earlier versions of the template), copy `_site/` to `gh-pages/YYYYMM/`, and keep `.nojekyll`.
+7. Create the `gh-pages` branch with one empty commit if it doesn't exist yet (`deploy-landing.yml` does the same), so a new repository doesn't need to copy it from the template. Check out `gh-pages`, remove every instance directory (`YYYYMM`, and `YYMM` from earlier versions of the template), copy `_site/` to `gh-pages/YYYYMM/`, and keep `.nojekyll`.
 8. Commit and push to `gh-pages`, if anything changed. When the push is rejected because the landing page was published at the same time, rebase on `gh-pages` and retry, up to three times.
 
 `deploy-landing.yml` also runs when `data/website.yml` changes, so the landing page's link to `./YYYYMM/` and its registration button follow the instance.

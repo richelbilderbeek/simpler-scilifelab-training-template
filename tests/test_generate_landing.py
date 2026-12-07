@@ -1,62 +1,24 @@
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 import pytest
-import yaml
 
 import scripts.generate_landing as gl
 
 
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def load_instances_fixture() -> dict:
-    return yaml.safe_load((ROOT / "landing" / "data" / "instances.yml").read_text(encoding="utf-8"))
-
-
-def make_instances(
-    *,
-    current_slug: str = "202601",
-    current_url: str = "./202601/",
-    current_registration: str = "https://example.org/register",
-    previous_slug: str = "202511",
-    previous_visible: bool = True,
-    previous_url: str = "https://github.com/organisation/repository/tree/v2025.11.1",
-) -> dict:
+def instance_website(**registration) -> dict:
     return {
-        "instances": [
-            {
-                "slug": current_slug,
-                "label": "Current run",
-                "status": "current",
-                "visible": True,
-                "instance_url": current_url,
-                "registration_url": current_registration,
-                "sort_key": 202601,
-            },
-            {
-                "slug": previous_slug,
-                "label": "Previous run",
-                "status": "previous",
-                "visible": previous_visible,
-                "instance_url": previous_url,
-                "registration_url": "",
-                "sort_key": 202511,
-            },
-        ]
+        "instance": "202706",
+        "registration": {
+            "enabled": True,
+            "opening_date": "2027-01-01",
+            "closing_date": "2027-05-31",
+            "url": "https://example.org/register?course=sci&session=2",
+            **registration,
+        },
     }
-
-
-def test_repo_fixture_still_valid() -> None:
-    validated = gl.validate_instances_data(load_instances_fixture())
-    current = [item for item in validated if item["status"] == "current"]
-    assert len(current) == 1
-    assert current[0]["visible"] is True
-    for item in validated:
-        assert {"slug", "label", "status", "visible", "instance_url", "registration_url", "sort_key"} <= set(
-            item.keys()
-        )
 
 
 def test_load_yaml_dict_rejects_non_mapping(tmp_path: Path) -> None:
@@ -71,144 +33,6 @@ def test_validate_labels_rejects_unknown_keys() -> None:
     with pytest.raises(gl.ValidationError) as exc:
         gl.validate_labels({"hero_view_current_lable": "Broken typo"})
     assert "unknown key(s)" in str(exc.value)
-
-
-def test_validate_labels_fills_in_defaults() -> None:
-    labels = gl.validate_labels({"instances_band_title": "Earlier runs"})
-    assert labels["instances_band_title"] == "Earlier runs"
-    assert labels["hero_view_current_label"] == gl.UI_DEFAULTS["hero_view_current_label"]
-
-
-def test_validate_instances_rejects_multiple_current() -> None:
-    data = make_instances()
-    data["instances"][1]["status"] = "current"
-    data["instances"][1]["visible"] = True
-    with pytest.raises(gl.ValidationError) as exc:
-        gl.validate_instances_data(data)
-    assert "exactly one status='current'" in str(exc.value)
-
-
-def test_validate_instances_rejects_hidden_current() -> None:
-    data = make_instances()
-    data["instances"][0]["visible"] = False
-    with pytest.raises(gl.ValidationError) as exc:
-        gl.validate_instances_data(data)
-    assert "current instance must be visible" in str(exc.value)
-
-
-def test_validate_instances_rejects_invalid_slug_month() -> None:
-    data = make_instances(previous_slug="202599", previous_url="./202599/")
-    with pytest.raises(gl.ValidationError) as exc:
-        gl.validate_instances_data(data)
-    assert "month must be between 01 and 12" in str(exc.value)
-
-
-def test_validate_instances_accepts_absolute_instance_url() -> None:
-    data = make_instances(previous_url="https://example.org/202511/")
-    validated = gl.validate_instances_data(data)
-    assert validated[1]["instance_url"] == "https://example.org/202511/"
-
-
-def test_validate_instances_rejects_relative_instance_url_slug_mismatch() -> None:
-    data = make_instances(previous_slug="202511", previous_url="./202411/")
-    with pytest.raises(gl.ValidationError) as exc:
-        gl.validate_instances_data(data)
-    assert "must match slug for relative links" in str(exc.value)
-
-
-def test_validate_instances_rejects_protocol_relative_registration_url() -> None:
-    data = make_instances(current_registration="//evil.example/path")
-    with pytest.raises(gl.ValidationError) as exc:
-        gl.validate_instances_data(data)
-    assert "must not be protocol-relative" in str(exc.value)
-
-
-def test_validate_instances_accepts_internal_registration_paths() -> None:
-    data = make_instances(current_registration="/registration/form")
-    validated = gl.validate_instances_data(data)
-    assert validated[0]["registration_url"] == "/registration/form"
-
-    data = make_instances(current_registration="./registration/form")
-    validated = gl.validate_instances_data(data)
-    assert validated[0]["registration_url"] == "./registration/form"
-
-
-def test_validate_instances_rejects_bool_sort_key() -> None:
-    data = make_instances()
-    data["instances"][1]["sort_key"] = True
-    with pytest.raises(gl.ValidationError) as exc:
-        gl.validate_instances_data(data)
-    assert "sort_key must be an integer" in str(exc.value)
-
-
-def test_build_dynamic_partials_include_visible_previous_only() -> None:
-    ui = gl.UI_DEFAULTS.copy()
-
-    visible = gl.validate_instances_data(make_instances(previous_visible=True))
-    _, band_visible = gl.build_dynamic_partials(visible, ui)
-    assert "Current run" in band_visible
-    assert "Previous run" in band_visible
-    assert "instance-pill--current" in band_visible
-
-    hidden = gl.validate_instances_data(make_instances(previous_visible=False))
-    _, band_hidden = gl.build_dynamic_partials(hidden, ui)
-    assert "Current run" in band_hidden
-    assert "Previous run" not in band_hidden
-    assert "instance-pill--current" in band_hidden
-
-
-def test_build_dynamic_partials_uses_configurable_labels() -> None:
-    validated = gl.validate_instances_data(make_instances())
-    ui = gl.UI_DEFAULTS.copy()
-    ui["hero_view_current_label"] = "Go to current"
-    ui["hero_registration_open_label"] = "Apply now"
-    ui["instances_band_title"] = "Earlier runs"
-    hero, band = gl.build_dynamic_partials(validated, ui)
-    assert "Go to current" in hero
-    assert "Apply now" in hero
-    assert "Earlier runs" in band
-
-def test_build_dynamic_partials_emit_markdown_links_without_html_url_escaping() -> None:
-    validated = gl.validate_instances_data(
-        make_instances(
-            current_registration="https://example.org/register?course=sci&session=2"
-        )
-    )
-    ui = gl.UI_DEFAULTS.copy()
-    hero, _ = gl.build_dynamic_partials(validated, ui)
-
-    assert "[Registration open!]" in hero
-    assert "(<https://example.org/register?course=sci&session=2>)" in hero
-    assert "&amp;" not in hero
-
-
-def test_write_generated_partials_writes_expected_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    validated = gl.validate_instances_data(make_instances())
-    ui = gl.UI_DEFAULTS.copy()
-
-    generated_dir = tmp_path / "_generated"
-    hero_file = generated_dir / "hero-actions.qmd"
-    band_file = generated_dir / "instances-band.qmd"
-
-    monkeypatch.setattr(gl, "GENERATED_DIR", generated_dir)
-    monkeypatch.setattr(gl, "HERO_ACTIONS_FILE", hero_file)
-    monkeypatch.setattr(gl, "INSTANCES_BAND_FILE", band_file)
-
-    gl.write_generated_partials(validated, ui)
-
-    assert hero_file.exists()
-    assert band_file.exists()
-    assert "./202601/" in hero_file.read_text(encoding="utf-8")
-    assert "Previous run" in band_file.read_text(encoding="utf-8")
-
-
-def test_previous_instance_must_not_link_to_a_website_folder() -> None:
-    data = make_instances()
-    previous = next(i for i in data["instances"] if i["status"] == "previous")
-    previous["instance_url"] = f"./{previous['slug']}/"
-
-    with pytest.raises(gl.ValidationError, match="release tag"):
-        gl.validate_instances_data(data)
 
 
 def test_load_yaml_dict_explains_layout_mistakes(tmp_path: Path) -> None:
@@ -240,7 +64,66 @@ def test_load_yaml_dict_points_at_unclosed_quote(tmp_path: Path) -> None:
     assert "line 2" in str(excinfo.value)
 
 
-def test_validate_instances_rejects_four_digit_slug() -> None:
-    data = make_instances(current_slug="2601", current_url="./2601/")
+def test_validate_labels_fills_in_defaults() -> None:
+    labels = gl.validate_labels({"hero_registration_open_label": "Sign up"})
+    assert labels["hero_registration_open_label"] == "Sign up"
+    assert labels["hero_view_current_label"] == gl.UI_DEFAULTS["hero_view_current_label"]
+
+
+def test_validate_labels_ignores_the_old_banner_title() -> None:
+    labels = gl.validate_labels({"instances_band_title": "Earlier runs"})
+    assert "instances_band_title" not in labels
+
+
+def test_repository_instance_is_valid() -> None:
+    current = gl.current_instance(gl.load_instance_website())
+    assert current["instance_url"] == "./000000/"
+
+
+def test_current_instance_links_to_its_folder() -> None:
+    current = gl.current_instance(instance_website(), today=date(2027, 3, 1))
+    assert current["instance_url"] == "./202706/"
+    assert current["registration_url"] == "https://example.org/register?course=sci&session=2"
+
+
+@pytest.mark.parametrize("today", [date(2026, 12, 31), date(2027, 6, 1)])
+def test_registration_button_only_while_open(today) -> None:
+    current = gl.current_instance(instance_website(), today=today)
+    assert current["registration_url"] == ""
+
+
+def test_no_registration_button_when_disabled() -> None:
+    current = gl.current_instance(instance_website(enabled=False), today=date(2027, 3, 1))
+    assert current["registration_url"] == ""
+
+
+def test_registration_url_must_be_a_web_address() -> None:
+    with pytest.raises(gl.ValidationError, match="registration.url"):
+        gl.current_instance(instance_website(url="//evil.example/path"), today=date(2027, 3, 1))
+
+
+@pytest.mark.parametrize("value", ["2706", "", "v2027.06.1"])
+def test_current_instance_needs_six_digits(value) -> None:
+    website = instance_website()
+    website["instance"] = value
     with pytest.raises(gl.ValidationError, match="YYYYMM"):
-        gl.validate_instances_data(data)
+        gl.current_instance(website)
+
+
+def test_hero_actions_use_labels_and_keep_urls_unescaped() -> None:
+    current = gl.current_instance(instance_website(), today=date(2027, 3, 1))
+    hero = gl.render_hero_actions(
+        current,
+        {"hero_view_current_label": "Open", "hero_registration_open_label": "[Join]"},
+    )
+    assert "[Open](<./202706/>)" in hero
+    assert "\\[Join\\]" in hero
+    assert "(<https://example.org/register?course=sci&session=2>)" in hero
+    assert "&amp;" not in hero
+
+
+def test_hero_actions_without_registration() -> None:
+    hero = gl.render_hero_actions(
+        {"instance_url": "./202706/", "registration_url": ""}, gl.UI_DEFAULTS
+    )
+    assert hero.count("- ") == 1

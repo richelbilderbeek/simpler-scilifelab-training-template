@@ -2,12 +2,10 @@
 #
 # Once a week, this:
 #   - checks every link on your published website (the landing page and
-#     all training instances), including links to other websites;
+#     the training instance), including links to other websites;
 #   - checks the spelling of your own files on main: the data files,
 #     the pages, the materials and the instructor notes of the training
-#     instance you're preparing, and the data files of the landing page.
-#     Training instances you've already released are not checked: their
-#     release tags can't be changed.
+#     instance, and the data files of the landing page.
 #
 # When it finds something, it opens an issue in your repository with a
 # list of what to fix. Each week, it updates that same issue, and it

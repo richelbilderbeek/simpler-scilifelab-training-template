@@ -11,16 +11,15 @@ This document describes implemented behaviour, not planned functionality. For ex
 The published website consists of two layers:
 
 - the **landing page**, built from `landing/` on `main` and published at the root of the website;
-- the **current training instance**, built from a release tag `vYYYY.MM.N` and published in its own subdirectory. Only one instance is published at a time.
+- the **training instance**, built from the main folder of `main` and published in its own subdirectory.
 
 | Source | Purpose | Published location |
 |---|---|---|
 | `main`, `landing/` | Landing page source | `/` |
-| `main`, main folder | The training instance being prepared (`website.instance` in `data/website.yml`) | Not published, except the example instance `000000` |
-| Tag `vYYYY.MM.N` | One published version of training instance `YYYYMM`, for example `v2027.06.1` for `202706` | `/YYYYMM/`, replacing every other instance directory |
+| `main`, main folder | The training instance (`website.instance` in `data/website.yml`) | `/YYYYMM/`, replacing every other instance directory |
 | Branch `gh-pages` | Machine-managed published output | Entire published website |
 
-A training instance is one time a training is given. There are no branches per training instance: the main folder of `main` always holds the instance that is being prepared, and each published instance is a release tag. The tag's year and month must match `website.instance` at the tagged commit: `v2027.06.1` is for instance `"202706"`. Each instance is self-contained: it has its own data files, content pages and generated metadata, and is deployed independently of the landing page. Only one instance is online at a time: publishing a tag removes every other `gh-pages/YYYYMM/` directory, and a newer tag of the same instance (`vYYYY.MM.N+1`) replaces `/YYYYMM/`. Earlier instances remain available as their release tags on GitHub, which the landing page links to (see `docs/developer/landing-runbook.md`).
+A training instance is one time a training is given. There is only one: the current one, in the main folder of `main`, and what is on `main` is what is online. When the training is given again, the same files are updated and `website.instance` is changed; the next publication removes the directory of the previous instance. There are no branches per training instance, and tags play no part in publishing: they only label a version with a release number, for example for a Zenodo release. The landing page links to `./YYYYMM/` by itself (see `docs/developer/landing-runbook.md`).
 
 > [!IMPORTANT]
 > Do not edit `gh-pages` directly during normal development. It contains machine-managed published output. Manual changes should only be made as part of a targeted recovery procedure (see [section 16](#16-deployment-recovery)).
@@ -51,7 +50,7 @@ Everything else (renderers, styles, scripts and workflows) is template code, mai
 ```text
 main/
 ├── .github/workflows/
-│   ├── deploy-instance.yml      # Instance deployment (on release tags)
+│   ├── deploy-instance.yml      # Instance deployment
 │   └── deploy-landing.yml       # Landing page deployment
 ├── _template/                   # Citation metadata of the template itself
 ├── landing/                     # Landing page (see landing-runbook.md)
@@ -214,7 +213,7 @@ A `name` field is still accepted for older data files. In that case the last wor
 
 Contains the instance id, the navbar logos, welcome section, registration banner, quick-link page definitions, footer and content sections. Three parts are used beyond the website itself:
 
-- `instance` is the year and month of the training instance as `YYYYMM`, in quotes. It is the instance id: the folder the instance is published in, the year and month of its release tags (`"202706"` for `v2027.06.N`), and the default version (see [section 13.1](#131-instance-identity)). `"000000"` is the template's example instance.
+- `instance` is the year and month of the training instance as `YYYYMM`, in quotes. It is the instance id: the folder the instance is published in, the folder the landing page links to, and the default version (see [section 13.1](#131-instance-identity)). `"000000"` is the template's example instance.
 - `footer.repository.url` is used to work out the website address of the instance (see [section 13.1](#131-instance-identity)). The validator requires it to be a GitHub repository address (`https://github.com/<owner>/<repo>`).
 - `pages` must keep all seven keys (`content`, `syllabus`, `schedule`, `practicalities`, `preparation`, `resources`, `faq`), because the quick-links renderer reads them directly.
 
@@ -490,7 +489,7 @@ Files are only rewritten when their content changes, so a render without data ch
 | Training (landing page) website | The instance website without `YYYYMM/` |
 | Version | `reuse.version`, or the instance id |
 
-The instance id does not depend on the branch or tag being built, so a local preview, a build of `main` and a build of a tag give the same metadata. The deployment workflow checks that a release tag matches it (see [section 14](#14-github-actions)).
+The instance id does not depend on the branch being built, so a local preview and a build of `main` give the same metadata.
 
 ### 13.2 DOIs and citation
 
@@ -564,22 +563,18 @@ Zenodo can only link grants from a fixed list of funders, identified by their fu
 
 ## 14. GitHub Actions
 
-`.github/workflows/deploy-instance.yml` runs on pushes to `main` (except changes to `landing/` only), on pushes of tags starting with `v`, and can be started by hand (`workflow_dispatch`). It runs on `ubuntu-22.04`, in a concurrency group per ref:
+`.github/workflows/deploy-instance.yml` runs on pushes to `main` (except changes to `landing/` only), and can be started by hand (`workflow_dispatch`). Tags don't trigger it. It runs on `ubuntu-22.04`, in the `deploy-instance` concurrency group:
 
-1. Check out the commit.
+1. Check out `main`.
 2. Set up Python 3.12 and install `requirements.txt` (PyYAML).
-3. Read `website.instance` from `data/website.yml`, and decide what to publish:
-   - a tag `vYYYY.MM.N` whose year and month (`YYYYMM`) match `website.instance`: publish to `YYYYMM/`;
-   - a tag `vYYYY.MM.N` whose year and month do not match: fail, with an error that names both;
-   - a tag `vYYYY.MM.N` whose year and month do not match `website.instance` on `main`: fail, because only the current instance is published;
-   - any other tag (such as the template's own `v1.0.0`): stop, without building;
-   - `main` with `website.instance: "000000"`: publish the example instance to `000000/`;
-   - `main` with any other instance: build only, without publishing.
+3. Read `website.instance` from `data/website.yml`, and fail when it is not six digits.
 4. Set up Quarto 1.3.340 (pinned, the same as for the landing page).
 5. Render the instance site (`quarto render`, which runs the pre-render script).
-6. On `main` only: commit changed generated metadata files (`CITATION.cff`, `.zenodo.json`, `README.md`) back to `main`. Commits pushed with the workflow token do not trigger a new run. A tag can't be changed, so a tag build never commits.
-7. When publishing: check out `gh-pages`, replace `gh-pages/YYYYMM/` with `_site/`, and keep `.nojekyll`.
+6. Commit changed generated metadata files (`CITATION.cff`, `.zenodo.json`, `README.md`) back to `main`. Commits pushed with the workflow token do not trigger a new run.
+7. Check out `gh-pages`, remove every instance directory (`YYYYMM`, and `YYMM` from earlier versions of the template), copy `_site/` to `gh-pages/YYYYMM/`, and keep `.nojekyll`.
 8. Commit and push to `gh-pages`, if anything changed. When the push is rejected because the landing page was published at the same time, rebase on `gh-pages` and retry, up to three times.
+
+`deploy-landing.yml` also runs when `data/website.yml` changes, so the landing page's link to `./YYYYMM/` and its registration button follow the instance.
 
 Local development uses the same versions: Python 3.12 with `requirements.txt`, and Quarto 1.3.340.
 
@@ -587,22 +582,22 @@ The instance deployment only writes instance directories (six digits, `YYYYMM`) 
 
 ## 15. Publishing a release on Zenodo
 
-Zenodo archives GitHub **releases**, not plain tags. Release tags publish the website; a GitHub release is only made for the tag that should be archived.
+Zenodo archives GitHub **releases**. Tags only give a release its release number; they don't publish anything on the website.
 
 1. **One-time setup:** a repository owner switches the repository on in the GitHub section of their Zenodo account.
-2. Push to `main` and wait for the workflow to finish, so the committed `.zenodo.json` is up to date. Pull that commit, then create and push the tag (for example `v2025.05.1`) on it, so the tagged snapshot contains the up-to-date metadata.
-3. Create a GitHub release from that tag. Zenodo archives it and assigns a version DOI.
+2. Push to `main` and wait for the workflow to finish, so the committed `.zenodo.json` is up to date.
+3. Create a GitHub release from `main`, with a new tag as its release number (for example `v2025.05.1`). Zenodo archives it and assigns a version DOI.
 4. Add the concept DOI to `reuse.doi` after the first release only, and the version DOI and date to `reuse.version_doi` and `reuse.release_date`, on `main`.
 
-When `main` moves on to the next instance, empty `version_doi` and `release_date`. Never create a release from a tag of the example instance `000000`: it would become a version of the training on Zenodo.
+When `main` moves on to the next instance, empty `version_doi` and `release_date`. Never create a release while `website.instance` is the example instance `000000`: it would become a version of the training on Zenodo.
 
 ## 16. Deployment recovery
 
 If an instance deployment fails or publishes incorrect output:
 
-1. Fix the problem on `main` and push a new tag for the current instance, for example `v2025.05.2`. The workflow replaces `gh-pages/YYYYMM/` completely. Tags for earlier instances are refused, so an earlier instance can't be republished.
+1. Fix the problem on `main` and push. The workflow replaces `gh-pages/YYYYMM/` completely.
 2. If incorrect files were written outside `gh-pages/YYYYMM/`, remove only those files in a targeted cleanup commit on `gh-pages`.
-3. Check that the landing page and other `gh-pages/YYYYMM/` directories are intact.
+3. Check that the landing page is intact.
 
 If the "Commit generated metadata files" step fails because `main` changed in the meantime, re-run the workflow.
 

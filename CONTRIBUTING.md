@@ -10,14 +10,11 @@ Everything is on the `main` branch:
 
 | Folder | What it contains |
 |---|---|
-| `landing/` | The landing page: the general information about the training, and links to every training instance |
-| the main folder | The training instance that is being prepared: the website and materials for the next time the training is given |
+| `landing/` | The landing page: the general information about the training, and a link to the current training instance |
+| the main folder | The current training instance: the website and materials for the current time the training is given |
 
-Each training instance that has been given is published with a release
-tag, for example `v2027.05.1` for the training in May 2027. See the tags of
-this repository for all of them. A tag can't be changed: a correction to
-an earlier training instance is published with a new tag, such as
-`v2027.05.2`.
+What is on `main` is what is online: every change to `main` is published
+automatically.
 
 ## Reporting a problem or suggesting an improvement
 
@@ -25,8 +22,7 @@ Open an issue in this repository. Describe what you found or what you would
 like to change, and where:
 
 - for the landing page, say so;
-- for a training instance, give its date or release tag and the page, for
-  example `v2027.05.1`, Module 2.
+- for the training instance, give the page, for example Module 2.
 
 ## Making a change
 
@@ -39,7 +35,8 @@ like to change, and where:
 4. Open a pull request against `main`, with a short description of the
    change.
 
-The training team publishes your change with the next release tag.
+Once your pull request is merged into `main`, your change is published
+automatically.
 
 ## What to edit
 

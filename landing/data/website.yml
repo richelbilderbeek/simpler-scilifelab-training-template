@@ -1,10 +1,11 @@
 website:
 
-  # This file controls the landing page: logos, labels, the
-  # "All training instances" banner and the footer.
+  # This file controls the landing page: logos, labels and the footer.
   #
-  # The training instances themselves are listed in
-  # data/instances.yml.
+  # The landing page links to the current training instance: the one
+  # in the main folder of the repository. Its address and registration
+  # come from data/website.yml in the main folder (website.instance and
+  # website.registration).
 
   # ==================================================
   # Template mode
@@ -73,20 +74,10 @@ website:
     # Button that links to the current training instance.
     hero_view_current_label: "Take me to the current instance"
     # Button that links to the registration of the current instance.
-    # Only shown when the current instance has a registration_url in
-    # data/instances.yml.
+    # Only shown while registration is open, as set under registration
+    # in data/website.yml of the training instance. The landing page
+    # checks this when it is published.
     hero_registration_open_label: "Register now"
-    # Heading of the banner that lists all training instances.
-    instances_band_title: "All training instances"
-
-  # ==================================================
-  # "All training instances" banner
-  # ==================================================
-  #
-  # The decorative image on the left of the banner.
-
-  instances_band:
-    image: "img/images/navet-band.png"
 
   # ==================================================
   # Footer

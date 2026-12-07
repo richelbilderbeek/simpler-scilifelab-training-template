@@ -9,13 +9,12 @@ It is intended for developers and maintainers of the SciLifeLab Training Webpage
 The published website consists of two layers:
 
 - the **landing page**, built from `landing/` on `main` and published at the root of the website;
-- the **current training instance**, built from a release tag `vYYYY.MM.N` and published in its own subdirectory. Only one instance is published at a time; earlier instances are release tags on GitHub.
+- the **training instance**, built from the main folder of `main` and published in its own subdirectory, `/YYYYMM/`. There is only one training instance: the current one.
 
 | Source | Purpose | Published location |
 |---|---|---|
 | `main`, `landing/` | Landing page source | `/` |
-| `main`, main folder | The training instance being prepared | Not published, except the example instance `000000` |
-| Tag `vYYYY.MM.N` | One published version of training instance `YYYYMM` | `/YYYYMM/` |
+| `main`, main folder | The training instance (`website.instance` in `data/website.yml`) | `/YYYYMM/` |
 | Branch `gh-pages` | Machine-managed published output | Entire published website |
 
 The landing page and training instances are deployed independently but share the same `gh-pages` branch.
@@ -38,8 +37,7 @@ The landing page follows the same principles as the training instance:
 |---|---|
 | Training information: title, description, learning outcomes, keywords, topics, licence, DOI | `landing/data/course.yml` |
 | Founders and contributors | `landing/data/team.yml` |
-| Logos, button labels, banner image, footer, template mode | `landing/data/website.yml` |
-| Training instances, the current instance and registration links | `landing/data/instances.yml` |
+| Logos, button labels, footer, template mode | `landing/data/website.yml` |
 | Images | `landing/img/` |
 
 ## 2. Repository structure
@@ -50,7 +48,7 @@ Only the files that matter for the landing page are shown; the training instance
 main/
 ├── .github/workflows/
 │   ├── deploy-landing.yml        # Landing deployment
-│   ├── deploy-instance.yml       # Training instance deployment (release tags)
+│   ├── deploy-instance.yml       # Training instance deployment
 │   └── validate-landing.yml      # Pull request checks
 ├── _template/                    # Metadata of the template itself (template mode)
 │   ├── course.yml
@@ -61,7 +59,6 @@ main/
 │   ├── _site/                    # Rendered landing page (build output)
 │   ├── data/
 │   │   ├── course.yml
-│   │   ├── instances.yml
 │   │   ├── team.yml
 │   │   └── website.yml
 │   ├── img/
@@ -76,7 +73,7 @@ main/
 │   └── renderers/
 │       ├── fair.py               # FAIR metadata (shared with the instance)
 │       ├── footer.py             # Footer (shared with the instance)
-│       └── landing.py            # Banner, hero, cards, instances band media
+│       └── landing.py            # Template banner, hero, cards
 ├── tests/
 ├── requirements.txt              # Build dependencies
 └── requirements-dev.txt          # Build and test dependencies
@@ -87,7 +84,7 @@ Only `index.qmd` is in the `render` list of `landing/_quarto.yml`. Files and fol
 ## 3. Render flow
 
 1. `quarto render` in `landing/` starts and runs `../scripts/generate_landing.py` as a pre-render step.
-2. The generator loads and validates `landing/data/instances.yml`, `course.yml`, `team.yml` and `website.yml`. Invalid data stops the render with an explanatory error.
+2. The generator loads and validates `landing/data/course.yml`, `team.yml` and `website.yml`, and reads `instance` and `registration` from `data/website.yml` of the training instance. Invalid data stops the render with an explanatory error.
 3. Team members get a display `name` built from `given_names` and `family_names`.
 4. `landing/_generated/` is deleted and recreated.
 5. The page fragments, the page metadata and the Bioschemas markup are written to `landing/_generated/`.
@@ -110,10 +107,8 @@ The landing page does not write `CITATION.cff`, `.zenodo.json` or `README.md`: t
 | `template-banner.qmd` | `website.template` | `_sections/template-banner.qmd` |
 | `hero-brand.qmd` | `website.hero.logos` | `_sections/hero.qmd` |
 | `hero-copy.qmd` | `course.title`, `course.subtitle` | `_sections/hero.qmd` |
-| `hero-actions.qmd` | `instances.yml`, `website.labels` | `_sections/hero.qmd` |
+| `hero-actions.qmd` | `website.instance` and `website.registration` in `data/website.yml`, `website.labels` | `_sections/hero.qmd` |
 | `top-cards.qmd` | `course.description`, `learning_outcomes`, `keywords`, `topics` | `_sections/top-cards.qmd` |
-| `instances-band-media.qmd` | `website.instances_band.image` | `_sections/instances-band.qmd` |
-| `instances-band.qmd` | `instances.yml`, `website.labels` | `_sections/instances-band.qmd` |
 | `bottom-cards.qmd` | `team.yml` | `_sections/bottom-cards.qmd` |
 | `footer.qmd` | `website.footer` | `_sections/footer.qmd` |
 | `page-metadata.yml` | `course.title`, `course.subtitle` | `index.qmd` (`metadata-files`): browser tab title and meta description |
@@ -166,24 +161,16 @@ Founders and contributors are shown in the two bottom cards. The instance roles 
 |---|---|
 | `template` | `true` in the template repository, `false` for a training (see [section 9.2](#92-template-mode)) |
 | `hero.logos` | List of `src` and `alt` |
-| `labels` | `hero_view_current_label`, `hero_registration_open_label`, `instances_band_title`. Unknown keys are an error; a missing label gets its default |
-| `instances_band.image` | Decorative image of the "All training instances" banner |
+| `labels` | `hero_view_current_label`, `hero_registration_open_label`. Unknown keys are an error, except `instances_band_title` of earlier versions, which is ignored; a missing label gets its default |
 | `footer` | Same structure as in `data/website.yml` of the training instance: `organisation`, `licence`, `built_with`, `repository` |
 | `footer.repository.url` | Required; must be the GitHub address of the repository. Used to work out the website address |
 
-### 4.4 `landing/data/instances.yml`
+### 4.4 The hero buttons
 
-The following rules are enforced:
+The landing page links to the one training instance, in the main folder. It reads `data/website.yml` of the training instance:
 
-- Exactly one instance must have `status: current`.
-- The current instance must have `visible: true`.
-- Each `slug` must be unique and contain six digits. `000000` is allowed as the template placeholder; other slugs must be a valid `YYYYMM` value. The slug is the year and month of the instance's release tags and its `website.instance`.
-- A relative `instance_url` must correspond to its slug, for example `slug: "202605"` with `instance_url: "./202605/"`.
-- A previous instance can't have a relative `instance_url`: only the current instance is published, so a previous instance links to its release tag on GitHub, for example `https://github.com/<owner>/<repo>/tree/v2026.05.2`.
-- `registration_url` may be empty, relative, or use `http(s)`. Protocol-relative URLs such as `//example.org` are not allowed.
-- `sort_key` must be an integer and not a boolean.
-
-`visible` controls whether an instance is shown in the *All training instances* banner. For the current instance, `show_in_hero` controls whether it also gets a button in the hero.
+- **Take me to the current instance** links to `./YYYYMM/`, from `website.instance`, which must be six digits.
+- **Register now** links to `website.registration.url`, and is only shown when `registration.enabled` is `true`, the URL is set, and the render date is between `opening_date` and `closing_date` (each optional). The landing page is only rendered when it is published, so the button can lag behind the dates until the next push to `main`; the registration banner on the instance overview page switches in the browser.
 
 ## 5. Prerequisites and local setup
 
@@ -216,32 +203,12 @@ The generator stops the render with a message that explains how to fix the data:
 - **`course.yml`:** `title` and `description` are required; `learning_outcomes` and `keywords` must be non-empty lists; `topics`, `organizers` and `funding` must be lists when given; `reuse.doi` and `reuse.version_doi` must be valid DOIs when given; `reuse.release_date` must be a valid `YYYY-MM-DD` date when given; `reuse.licence` is required and must be recognised (or have `reuse.licence_id`).
 - **`team.yml`:** at least one member; every member needs a name, a non-empty list of allowed roles (`Founder`, `Contributor`) and an `affiliation`; `orcid` must be valid when given; a `course_contact` needs an email; at least one member must be a citation author.
 - **`website.yml`:** `template` must be `true` or `false`; each logo needs a `src`; `footer.repository.url` must be a GitHub repository address; `labels` may only contain the documented keys.
-- **`instances.yml`:** see [section 4.4](#44-landingdatainstancesyml).
+- **`data/website.yml`** (of the training instance): `instance` must be six digits, and `registration.url` must be an `http(s)` or relative address; see [section 4.4](#44-the-hero-buttons).
 - **`_template/`** (template mode only): `course.title` and `course.description` are required, and `team.yml` follows the same rules as `landing/data/team.yml`.
 
-## 8. Relationship between instances and the landing page
+## 8. Relationship between the instance and the landing page
 
-Training instances are not automatically discovered by the landing page. Pushing the tag `v2026.05.1` publishes that instance, and removes the website of the previous instance, but does **not** update the landing page. Add the new instance to `landing/data/instances.yml`, and link the previous one to its latest release tag:
-
-```yaml
-- slug: "202605"
-  label: "May 2026"
-  status: current
-  visible: true
-  show_in_hero: true
-  instance_url: "./202605/"
-  registration_url: ""
-  sort_key: 202605
-
-- slug: "202511"
-  label: "November 2025"
-  status: previous
-  visible: true
-  show_in_hero: false
-  instance_url: "https://github.com/<owner>/<repo>/tree/v2025.11.2"
-  registration_url: ""
-  sort_key: 202511
-```
+The landing page links to the training instance by itself, from `website.instance` in `data/website.yml`. `deploy-landing.yml` runs when `data/website.yml` changes, so when `website.instance` changes for the next training instance, the landing page links to the new address in the same push that publishes the new instance and removes the previous one.
 
 ## 9. FAIR metadata
 
@@ -251,7 +218,7 @@ The landing page generates one FAIR output: the Bioschemas markup, with `scripts
 |---|---|---|---|
 | Bioschemas JSON-LD | `landing/_generated/bioschemas.html`, in the `<head>` | The landing page | Discovery by training registries such as ELIXIR TeSS |
 | `CITATION.cff` | Repository root | The training instance | Citation metadata. GitHub's "Cite this repository" reads it from `main` |
-| `.zenodo.json` | Repository root | The training instance | Zenodo metadata, used when a GitHub release is created from a release tag |
+| `.zenodo.json` | Repository root | The training instance | Zenodo metadata, used when a GitHub release is created |
 | Generated README blocks | `README.md` | The training instance | Training information for people browsing the repository |
 
 There is one repository root, and a GitHub release archives the training instance, so the root files describe the instance, not the training as a whole.
@@ -302,7 +269,7 @@ A training that adopts the template sets `template: false` in both files, copies
 
 ### Training instance deployment: `.github/workflows/deploy-instance.yml`
 
-On pushes to `main`, this workflow builds the training instance and commits the updated generated files (`CITATION.cff`, `.zenodo.json`, `README.md`) back to `main`; it only publishes the example instance `000000`. On a release tag `vYYYY.MM.N` it publishes the instance to its own directory on `gh-pages`, for example `v2026.05.1 → gh-pages/202605/`. Publishing an instance does not republish the landing page. See `docs/_developer-SPEC.md`, section 14.
+On pushes to `main`, this workflow builds the training instance, commits the updated generated files (`CITATION.cff`, `.zenodo.json`, `README.md`) back to `main`, and publishes the instance to `gh-pages/YYYYMM/`, removing any other instance directory. Tags don't trigger it. See `docs/_developer-SPEC.md`, section 14.
 
 > [!IMPORTANT]
 > If `main` is protected with a rule that blocks direct pushes, the instance's "Commit generated metadata files" step fails. Either allow GitHub Actions to push to `main`, or remove the step and commit the generated files after rendering locally.
@@ -326,8 +293,7 @@ The landing page and training instances share the same `gh-pages` branch. The la
 4. Keep raw YAML configuration out of the published site.
 5. Preserve `.nojekyll` on `gh-pages`, and do not introduce a root-level destructive deployment sync.
 6. Keep landing and instance deployments isolated.
-7. Update `landing/data/instances.yml` when instance visibility, status or links change.
-8. Keep validation rules, the data file comments and this runbook aligned.
+7. Keep validation rules, the data file comments and this runbook aligned.
 
 ## 13. Deployment recovery
 
@@ -344,4 +310,4 @@ Do not add a permanent assertion bypass to a workflow in order to make a failed 
 
 - [User Guide](https://scilifelab-training.github.io/scilifelab-training-template-user-guide/): instructions for training organisers.
 - [`landing-migration-map.md`](landing-migration-map.md): how the earlier landing page models map to the current data files.
-- [`docs/_developer-SPEC.md`](../_developer-SPEC.md): the training instance, and how release tags publish it.
+- [`docs/_developer-SPEC.md`](../_developer-SPEC.md): the training instance, and how it is published.

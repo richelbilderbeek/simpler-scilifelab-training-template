@@ -258,22 +258,3 @@ def render_bottom_cards(team):
         + "\n\n".join(cards)
         + "\n:::\n"
     )
-
-
-# ---------------------------------------------------------
-# "All training instances" banner
-# ---------------------------------------------------------
-
-def render_instances_band_media(website):
-    """The decorative image of the "All training instances" banner."""
-
-    image = _text((website.get("instances_band") or {}).get("image"))
-
-    if not image:
-        return ""
-
-    return (
-        '<div class="instances-band__media" aria-hidden="true">\n'
-        f'  <img src="{_attr(image)}" alt="" class="instances-band__image">\n'
-        "</div>\n"
-    )

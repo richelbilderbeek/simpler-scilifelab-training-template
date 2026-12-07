@@ -49,7 +49,6 @@ from renderers.landing import (  # noqa: E402
     render_bottom_cards,
     render_hero_brand,
     render_hero_copy,
-    render_instances_band_media,
     render_template_banner,
     render_top_cards,
 )
@@ -58,14 +57,13 @@ from renderers.landing import (  # noqa: E402
 REPOSITORY_ROOT = SCRIPTS_DIR.parent
 ROOT = REPOSITORY_ROOT / "landing"
 DATA_DIR = ROOT / "data"
-INSTANCES_FILE = DATA_DIR / "instances.yml"
 COURSE_FILE = DATA_DIR / "course.yml"
 TEAM_FILE = DATA_DIR / "team.yml"
 WEBSITE_FILE = DATA_DIR / "website.yml"
 TEMPLATE_DIR = REPOSITORY_ROOT / "_template"
+INSTANCE_WEBSITE_FILE = REPOSITORY_ROOT / "data" / "website.yml"
 GENERATED_DIR = ROOT / "_generated"
 HERO_ACTIONS_FILE = GENERATED_DIR / "hero-actions.qmd"
-INSTANCES_BAND_FILE = GENERATED_DIR / "instances-band.qmd"
 
 DOI_PATTERN = r"^(https?://(dx\.)?doi\.org/|doi:)?10\.\d{4,9}/\S+$"
 ORCID_PATTERN = r"^(https://orcid\.org/)?\d{4}-\d{4}-\d{4}-\d{3}[\dX]$"
@@ -79,8 +77,10 @@ class ValidationError(ValueError):
 UI_DEFAULTS = {
     "hero_view_current_label": "View current instance",
     "hero_registration_open_label": "Registration open!",
-    "instances_band_title": "All course instances",
 }
+
+# Labels of earlier versions of the template, no longer used.
+OLD_LABELS = ("instances_band_title",)
 
 
 def esc_text(value: Any) -> str:
@@ -171,6 +171,14 @@ def validate_labels(content: Any) -> dict[str, str]:
     if not isinstance(content, dict):
         raise ValidationError("website.labels must be a mapping.")
 
+    for key in OLD_LABELS:
+        if key in content:
+            print(
+                f"Note: website.labels.{key} in landing/data/website.yml is no "
+                "longer used. You can delete it."
+            )
+    content = {key: value for key, value in content.items() if key not in OLD_LABELS}
+
     unknown_keys = sorted(set(content.keys()) - set(UI_DEFAULTS.keys()))
     if unknown_keys:
         unknown_fmt = ", ".join(repr(key) for key in unknown_keys)
@@ -191,13 +199,6 @@ def validate_labels(content: Any) -> dict[str, str]:
     return labels
 
 
-def _require_string(data: dict[str, Any], key: str, context: str) -> str:
-    value = data.get(key)
-    if not isinstance(value, str) or not value.strip():
-        raise ValidationError(f"{context}.{key} must be a non-empty string.")
-    return value
-
-
 def _is_http_url(value: str) -> bool:
     parsed = urlparse(value)
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
@@ -209,142 +210,75 @@ def _is_relative_url(value: str) -> bool:
     )
 
 
-def _validate_slug(slug: str, context: str) -> None:
-    if not re.fullmatch(r"\d{6}", slug):
+# ---------------------------------------------------------
+# The current training instance, for the hero buttons
+# ---------------------------------------------------------
+
+def load_instance_website() -> dict[str, Any]:
+    """
+    Return website in data/website.yml of the training instance in the
+    main folder: its instance id and its registration.
+    """
+
+    return _load_section(INSTANCE_WEBSITE_FILE, "website")
+
+
+def current_instance(instance_website: dict[str, Any], today: date | None = None) -> dict[str, str]:
+    """
+    Return the link to the website of the current training instance, and
+    the link to its registration while registration is open.
+
+    There is only one training instance: the one in the main folder. Its
+    website is published in the folder named after its instance id, for
+    example ./202706/.
+    """
+
+    instance = str(instance_website.get("instance") or "").strip()
+
+    if not re.fullmatch(r"\d{6}", instance):
         raise ValidationError(
-            f"{context}.slug must be the year and month as YYYYMM: exactly "
-            f"6 digits, for example '202706' (got {slug!r})."
+            "website.instance in data/website.yml must be the year and month "
+            'of the training instance as YYYYMM, for example "202706".'
         )
-    if slug == "000000":
-        return
 
-    month = int(slug[4:])
-    if month < 1 or month > 12:
+    registration = instance_website.get("registration") or {}
+    registration_url = str(registration.get("url") or "").strip()
+
+    if registration.get("enabled") is not True or not registration_url:
+        registration_url = ""
+    elif registration_url.startswith("//") or not (
+        _is_http_url(registration_url) or _is_relative_url(registration_url)
+    ):
         raise ValidationError(
-            f"{context}.slug month must be between 01 and 12 (got {slug!r})."
+            "website.registration.url in data/website.yml must be a web "
+            'address, for example "https://example.org/register".'
         )
-
-
-def _validate_instance_url(url: str, context: str) -> None:
-    if re.fullmatch(r"\./\d{6}/", url):
-        return
-    if _is_http_url(url):
-        return
-    raise ValidationError(
-        f"{context}.instance_url must be './YYYYMM/' or an absolute http(s) URL."
-    )
-
-
-def _validate_registration_url(url: str, context: str) -> None:
-    if not url:
-        return
-    if url.startswith("//"):
-        raise ValidationError(
-            f"{context}.registration_url must not be protocol-relative (//...)."
-        )
-    if _is_http_url(url) or _is_relative_url(url):
-        return
-    raise ValidationError(
-        f"{context}.registration_url must be empty, relative, or absolute http(s)."
-    )
-
-
-def validate_instances_data(data: dict[str, Any]) -> list[dict[str, Any]]:
-    instances = data.get("instances")
-    if not isinstance(instances, list) or not instances:
-        raise ValidationError("instances.yml must define a non-empty 'instances' list.")
-
-    normalized: list[dict[str, Any]] = []
-    seen_slugs: set[str] = set()
-
-    for index, raw in enumerate(instances):
-        context = f"instances[{index}]"
-        if not isinstance(raw, dict):
-            raise ValidationError(f"{context} must be an object/mapping.")
-
-        slug = _require_string(raw, "slug", context)
-        _validate_slug(slug, context)
-        if slug in seen_slugs:
-            raise ValidationError(f"{context}.slug {slug!r} is duplicated.")
-        seen_slugs.add(slug)
-
-        label = _require_string(raw, "label", context)
-        status = _require_string(raw, "status", context)
-        if status not in {"current", "previous"}:
-            raise ValidationError(f"{context}.status must be 'current' or 'previous'.")
-
-        visible = raw.get("visible")
-        if not isinstance(visible, bool):
-            raise ValidationError(f"{context}.visible must be a boolean.")
-        
-        show_in_hero = raw.get("show_in_hero", True)
-        if not isinstance(show_in_hero, bool):
-            raise ValidationError(f"{context}.show_in_hero must be a boolean.")
-
-        instance_url = _require_string(raw, "instance_url", context)
-        _validate_instance_url(instance_url, context)
-        if (
-            re.fullmatch(r"\./\d{6}/", instance_url)
-            and instance_url != f"./{slug}/"
+    else:
+        # The landing page is only updated when it is published, so the
+        # button shows whether registration was open at that moment.
+        today = today or date.today()
+        opening = str(registration.get("opening_date") or "").strip()
+        closing = str(registration.get("closing_date") or "").strip()
+        if (opening and today.isoformat() < opening) or (
+            closing and today.isoformat() > closing
         ):
-            raise ValidationError(
-                f"{context}.instance_url must match slug for relative links "
-                f"(expected './{slug}/', got {instance_url!r})."
-            )
-        if status == "previous" and re.fullmatch(r"\./\d{6}/", instance_url):
-            raise ValidationError(
-                f"{context}.instance_url: only the current training instance "
-                "is published as a website, so an earlier instance can't link "
-                f"to {instance_url!r}. Link to its latest release tag on "
-                "GitHub instead, for example "
-                f"'https://github.com/organisation/repository/tree/v{slug[:4]}.{slug[4:]}.1'."
-            )
-
-        registration_url = raw.get("registration_url", "")
-        if registration_url is None:
             registration_url = ""
-        if not isinstance(registration_url, str):
-            raise ValidationError(f"{context}.registration_url must be a string.")
-        _validate_registration_url(registration_url, context)
 
-        sort_key = raw.get("sort_key")
-        if isinstance(sort_key, bool) or not isinstance(sort_key, int):
-            raise ValidationError(f"{context}.sort_key must be an integer.")
+    return {
+        "instance_url": f"./{instance}/",
+        "registration_url": registration_url,
+    }
 
-        normalized.append(
-            {
-                "slug": slug,
-                "label": label,
-                "status": status,
-                "visible": visible,
-                "show_in_hero": show_in_hero,
-                "instance_url": instance_url,
-                "registration_url": registration_url,
-                "sort_key": sort_key,
-            }
+
+def render_hero_actions(current: dict[str, str], ui_labels: dict[str, str]) -> str:
+    actions = [
+        "- "
+        + format_link(
+            ui_labels["hero_view_current_label"],
+            current["instance_url"],
+            ["hero-cta", "hero-cta--primary"],
         )
-
-    current_instances = [item for item in normalized if item["status"] == "current"]
-    if len(current_instances) != 1:
-        raise ValidationError("instances.yml must contain exactly one status='current' entry.")
-    if not current_instances[0]["visible"]:
-        raise ValidationError("The current instance must be visible: true.")
-
-    return normalized
-
-
-def _render_hero_actions(current: dict[str, Any], ui_labels: dict[str, str]) -> str:
-    actions = []
-
-    if current["show_in_hero"]:
-        actions.append(
-            "- "
-            + format_link(
-                ui_labels["hero_view_current_label"],
-                current["instance_url"],
-                ["hero-cta", "hero-cta--primary"],
-            )
-        )
+    ]
 
     if current["registration_url"]:
         actions.append(
@@ -358,65 +292,6 @@ def _render_hero_actions(current: dict[str, Any], ui_labels: dict[str, str]) -> 
 
     return "\n".join(actions) + "\n"
 
-
-def _render_instance_pills(visible_instances: list[dict[str, Any]]) -> str:
-    buttons = []
-    for item in visible_instances:
-        classes = ["instance-pill"]
-        if item["status"] == "current":
-            classes.append("instance-pill--current")
-        buttons.append(
-            "- "
-            + format_link(
-                item["label"],
-                item["instance_url"],
-                classes,
-            )
-        )
-    return "\n".join(buttons)
-
-
-def _render_instances_band(instances: list[dict[str, Any]], ui_labels: dict[str, str]) -> str:
-    current = next(item for item in instances if item["status"] == "current")
-    visible_instances = [item for item in instances if item["visible"]]
-    previous = sorted(
-        [item for item in visible_instances if item["slug"] != current["slug"]],
-        key=lambda item: item["sort_key"],
-        reverse=True,
-    )
-    ordered_instances = [current, *previous]
-    instance_pills = _render_instance_pills(ordered_instances)
-
-    return f"""
-::: {{.section-title .instances-band__title}}
-{esc_text(ui_labels["instances_band_title"])}
-:::
-
-::: {{.instance-grid .instance-grid--band}}
-{instance_pills}
-:::
-""".strip() + "\n"
-
-
-def build_dynamic_partials(
-    instances: list[dict[str, Any]], ui_labels: dict[str, str]
-) -> tuple[str, str, str]:
-    current = next(item for item in instances if item["status"] == "current")
-    return (
-        _render_hero_actions(current, ui_labels),
-        _render_instances_band(instances, ui_labels),
-    )
-
-
-def write_generated_partials(
-    instances: list[dict[str, Any]], ui_labels: dict[str, str]
-) -> None:
-    GENERATED_DIR.mkdir(parents=True, exist_ok=True)
-    hero_actions, instances_band = build_dynamic_partials(
-        instances, ui_labels
-    )
-    HERO_ACTIONS_FILE.write_text(hero_actions, encoding="utf-8")
-    INSTANCES_BAND_FILE.write_text(instances_band, encoding="utf-8")
 
 # ---------------------------------------------------------
 # Course, team and website data
@@ -674,6 +549,13 @@ def validate_website(website: dict[str, Any]) -> dict[str, Any]:
                 "(organizers and reuse.licence). You can delete it."
             )
 
+    if "instances_band" in website:
+        print(
+            "Note: instances_band in landing/data/website.yml is no longer "
+            "used: the landing page has no list of training instances any "
+            "more. You can delete it."
+        )
+
     website["labels"] = validate_labels(website.get("labels"))
 
     return website
@@ -747,7 +629,6 @@ def write_landing_sections(
         "hero-brand.qmd": render_hero_brand(website),
         "hero-copy.qmd": render_hero_copy(course),
         "top-cards.qmd": render_top_cards(course),
-        "instances-band-media.qmd": render_instances_band_media(website),
         "bottom-cards.qmd": render_bottom_cards(team),
         "footer.qmd": render_footer(website, citation_course),
         # Page metadata for index.qmd: the browser tab title and the
@@ -778,9 +659,8 @@ def write_landing_sections(
 
 
 def main() -> None:
-    instances_data = load_yaml_dict(INSTANCES_FILE)
-    instances = validate_instances_data(instances_data)
     course, team, website = load_landing_data()
+    current = current_instance(load_instance_website())
 
     # Start every render with a clean generated directory.
     if GENERATED_DIR.exists():
@@ -788,7 +668,10 @@ def main() -> None:
 
     citation_course, _ = load_citation_data(course, team, website)
 
-    write_generated_partials(instances, website["labels"])
+    GENERATED_DIR.mkdir(parents=True, exist_ok=True)
+    HERO_ACTIONS_FILE.write_text(
+        render_hero_actions(current, website["labels"]), encoding="utf-8"
+    )
     write_landing_sections(course, team, website, citation_course)
     print("Generated the landing page sections in", GENERATED_DIR.relative_to(REPOSITORY_ROOT))
 

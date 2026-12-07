@@ -14,11 +14,11 @@ with GitHub Pages.
 > this repository is theirs.**
 >
 > This fork, by Richel Bilderbeek with the help of Claude (an AI
-> assistant by Anthropic), only changes how training instances are
-> published: with release tags instead of `release-YYMM` branches, with
-> only the current training instance online, and with the landing page
-> moved into the `landing/` folder. See the commit history for the
-> exact changes. Please cite the original template, as described under
+> assistant by Anthropic), only simplifies how training instances are
+> published: there are no `release-YYMM` branches, only the current
+> training instance on `main` is online, and the landing page is moved
+> into the `landing/` folder. See the commit history for the exact
+> changes. Please cite the original template, as described under
 > [Citation](#citation).
 
 The published template is available at:
@@ -29,20 +29,16 @@ The template provides:
 
 - a **landing page** with general information about a training, in the
   `landing/` folder;
-- the **training instance** you're preparing: one time the training is
-  given, with its overview, schedule, content and information pages, in
-  the main folder of the repository;
-- **release tags** to publish a training instance: a tag such as
-  `v2027.06.1` publishes the training instance of June 2027 to its own
-  folder on GitHub Pages. Only one training instance, the current one,
-  is online at a time; earlier instances stay available as their release
-  tags on GitHub;
+- the **training instance**: the current time the training is given,
+  with its overview, schedule, content and information pages, in the
+  main folder of the repository;
 - citation, archiving and discovery metadata (`CITATION.cff`,
   `.zenodo.json` and Bioschemas) generated from the same data files.
 
-Everything is on the `main` branch. There are no branches per training
-instance: each published training instance is a release tag, and
-anyone can browse an earlier one on GitHub, under **Tags**.
+Everything is on the `main` branch, and what is on `main` is what is
+online. There is only one training instance at a time: the current
+one. When you give the training again, you update the training instance
+on `main`, and its website replaces the previous one.
 
 > [!IMPORTANT]
 > **You only edit a few things:**
@@ -69,29 +65,26 @@ The User Guide provides step-by-step instructions for:
 
 - creating your own copy of the template and previewing it on your computer;
 - setting up the landing page;
-- setting up a training instance, adding your materials, and publishing it with a release tag;
+- setting up the training instance and adding your materials;
 - preparing your training materials for publication, citation, and reuse following FAIR principles.
 
 ## How publishing works
 
-| What | Where in the repository | Published when | Published at |
-|---|---|---|---|
-| Landing page | `landing/` | you push a change to `landing/` on `main` | the root of the website |
-| Training instance | the main folder | you push a release tag `vYYYY.MM.N`, for example `v2027.06.1` | its own folder, for example `/202706/`, replacing the website of any earlier instance |
-| Example training instance `000000` | the main folder | you push to `main`, while `website.instance` is `"000000"` | `/000000/` |
+Every push to `main` publishes the website, usually within a few
+minutes:
 
-The year and month of a release tag must match `website.instance` in
-`data/website.yml`: the tag `v2027.06.1` is for the training instance
-`"202706"`. A push to `main` builds the training instance, to
-check it, and updates the generated files, but does not publish it.
+| What | Where in the repository | Published at |
+|---|---|---|
+| Landing page | `landing/` | the root of the website |
+| Training instance | the main folder | the folder named after `website.instance` in `data/website.yml`, for example `/202706/` |
 
-Each new release tag of the same training instance (`v2027.06.2`,
-`v2027.06.3`, ...) publishes it again, as it is at that tag. A training
-instance you've published stays online until you publish the next
-training instance: then its website is removed, and the new one takes
-its place. The earlier training instance stays available as its release
-tags, for example
-`https://github.com/ORGANISATION/REPOSITORY/tree/v2027.06.2`.
+`website.instance` is the year and month of the training instance, as
+YYYYMM. The landing page links to the training instance at that
+address by itself. When you change `website.instance` for the next
+training instance, the website of the previous one is removed.
+
+Tags play no part in publishing. Use them only to give a version a
+release number, for example to make a release on Zenodo.
 
 ## Setting up your training
 
@@ -102,29 +95,15 @@ When you start using the template for your own training:
    `CITATION.cff` and `.zenodo.json` describe your training instead of
    the template.
 2. In `data/website.yml`, set `instance` to the year and month of your
-   first training instance as YYYYMM, for example `"202706"` for June 2027.
+   training instance as YYYYMM, for example `"202706"` for June 2027.
 3. Replace this README with the [README template](docs/_template-README.md):
    copy the contents of `docs/_template-README.md` over `README.md`, and
    fill in the parts marked "Write this yourself". The other parts are
    filled in automatically from your data files.
 4. Fill in the data files in `landing/data/` and `data/`, the content
    pages in `content/` and the instructor notes in `instructors/`.
-5. Add the training instance to `landing/data/instances.yml`, so the
-   landing page links to it. Publishing a training instance does not do
-   this automatically.
-6. Push to `main`. GitHub Actions publishes the landing page, builds the
-   training instance and updates the generated files.
-7. When the training instance is ready to be published, sync with
-   GitHub, so you have the updated generated files, then create and push
-   a release tag:
-
-   ```bash
-   git pull
-   git tag v2027.06.1
-   git push origin v2027.06.1
-   ```
-
-   GitHub Actions publishes the website to `gh-pages/202706/`.
+5. Push to `main`. GitHub Actions publishes the landing page and the
+   training instance, and updates the generated files.
 
 You can then delete the `_template/` folder: it contains the citation
 information of the template itself, which is only used while
@@ -139,42 +118,28 @@ When you give the training again, keep working on `main`:
 2. In `data/course.yml`, under `reuse`, empty `version_doi` and
    `release_date`: they belong to the earlier training instance.
 3. Update the data files, materials and instructor notes.
-4. Publish it with a release tag, for example `v2027.11.1`. This replaces
-   the website of the earlier training instance.
-5. Add the new training instance to `landing/data/instances.yml`, and
-   mark it as current. For the earlier instance, set `status: previous`,
-   and change its `instance_url` to its latest release tag on GitHub,
-   for example
-   `https://github.com/ORGANISATION/REPOSITORY/tree/v2027.06.2`.
-
-Only the current training instance is online, and a release tag never
-changes, so earlier training instances stay exactly as they were
-released. A correction goes into the current training instance. A
-release tag for an earlier training instance is refused: it would
-replace the website of the current one.
+4. Push to `main`. The website of the new training instance replaces
+   the previous one, and the landing page links to it.
 
 ## FAIRification: DOIs and Zenodo
 
 Each training has one concept DOI, and every training instance you
 archive on Zenodo is a new version of it, with its own version DOI.
 
-Zenodo only archives GitHub **releases**, not plain tags. So you can
-push as many tags as you need to publish fixes to the website, and
-make a GitHub release only when you want to archive the training
-instance on Zenodo.
-
 1. **One-time setup:** a repository owner switches the repository on in
    the GitHub section of their Zenodo account.
-2. On GitHub, create a release from the latest release tag of the
-   training instance, for example `v2027.06.1`. Zenodo archives it and
+2. Push your latest changes to `main`, and wait until GitHub Actions has
+   updated the generated files.
+3. On GitHub, create a release from `main`, with a new tag as its
+   release number, for example `v2027.06.1`. Zenodo archives it and
    assigns a version DOI.
-3. Add the DOIs and release date to `reuse` in `data/course.yml`:
+4. Add the DOIs and release date to `reuse` in `data/course.yml`:
    `doi` (the "Cite all versions" DOI, after the first release only),
    `version_doi` and `release_date`. Add `doi` and `release_date` to
    `landing/data/course.yml` too.
 
-Never create a release from a tag of the example training instance
-`000000`.
+Never create a release while `website.instance` is the template's
+example training instance, `"000000"`.
 
 ## Working locally
 

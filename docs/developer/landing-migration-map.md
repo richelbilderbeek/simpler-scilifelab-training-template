@@ -5,31 +5,31 @@ This document records how earlier landing page models map to the current data-dr
 1. **Legacy:** all content in `data/landing.yml`.
 2. **Quarto-first:** static content written directly in `_sections/*.qmd`, with only the instance links generated from `data/instances.yml` and `data/ui.yml`.
 3. **Data-driven:** all content in `data/*.yml`, with the same data model as the training instances. `_sections/*.qmd` are only shells that include generated fragments.
-4. **Release tags (current):** the data-driven landing page moved to the `landing/` folder on `main`, and the training instances moved from `release-YYMM` branches to the main folder of `main`, published with release tags `vYYYY.MM.N`.
+4. **One training instance on main (current):** the data-driven landing page moved to the `landing/` folder on `main`, the training instances moved from `release-YYMM` branches to the main folder of `main`, and only that one, current, training instance is published. The landing page has no list of training instances any more.
 
 It is retained as a reference for developers maintaining or migrating the template. For the current architecture, validation and deployment model, see the [Landing Page Maintenance Runbook](landing-runbook.md).
 
-## Branches to release tags
+## Branches to one training instance on main
 
-Earlier versions of the template kept the landing page on `main` and each training instance on its own `release-YYMM` branch, published on every push to that branch. Now everything is on `main`, and a training instance is published by pushing a release tag.
+Earlier versions of the template kept the landing page on `main` and each training instance on its own `release-YYMM` branch, published on every push to that branch, with all instances online side by side. Now everything is on `main`, there is only one training instance, and what is on `main` is what is online.
 
-| Branch model | Release tag model | Notes |
+| Branch model | Current model | Notes |
 |---|---|---|
 | Landing page in the root of `main` | `landing/` on `main` | `data/`, `img/`, `_sections/`, `index.qmd`, `styles.css` and `_quarto.yml` moved into `landing/`. The scripts stay in `scripts/` |
 | `CITATION.cff`, `.zenodo.json`, README blocks generated from the landing page data | Generated from the training instance in `data/` | A GitHub release archives the training instance |
-| One `release-YYMM` branch per training instance | The main folder of `main`: the instance being prepared | Only the current instance is published; older instances are available as their tags |
-| Instance id from the branch name `release-YYMM` | `website.instance` in `data/website.yml` | Required, six digits (`YYYYMM`) |
-| Published on every push to `release-YYMM` | Published on every push of a tag `vYYYY.MM.N` | Pushes to `main` build the instance and update the generated files, without publishing it (except the example instance `000000`). Publishing removes the websites of all other instances |
-| Older instances show the banner "This is an older instance of this training", using `instances.json` | Older instances are not online | The banner, `website.previous_instance_banner` and `instances.json` are removed. In `landing/data/instances.yml`, previous instances link to their release tag |
+| One `release-YYMM` branch per training instance | The main folder of `main`: the one, current, training instance | Earlier training instances are not online; their history is in the commits of `main` |
+| Instance id from the branch name `release-YYMM` | `website.instance` in `data/website.yml` | Required, six digits (`YYYYMM`). The instance is published at `/YYYYMM/` |
+| Published on every push to `release-YYMM` | Published on every push to `main` | Publishing removes the directories of all other instances, including four-digit ones of the branch model |
+| `landing/data/instances.yml` (earlier `data/instances.yml`) and the "All training instances" banner | Removed | The hero links to `./YYYYMM/` from `website.instance`, and to `website.registration.url` while registration is open. `website.instances_band` and `labels.instances_band_title` are ignored |
+| Older instances show the banner "This is an older instance of this training", using `instances.json` | Removed | `website.previous_instance_banner` is no longer used |
 | `.github/workflows/main.yml` on the instance branches | `.github/workflows/deploy-instance.yml` on `main` | |
-| Release tag on a `release-YYMM` branch, for Zenodo | GitHub release from a `vYYYY.MM.N` tag | Zenodo only archives GitHub releases, so plain tags never create a Zenodo version |
+| Release tag on a `release-YYMM` branch, for Zenodo | GitHub release from `main`, with a new tag as its release number | Tags play no part in publishing |
 
 To migrate a training that uses the branch model:
 
-1. For each existing `release-YYMM` branch, create a tag on its latest commit, for example `git tag v2026.05.1 origin/release-2605`, and push the tags. These tags don't contain the new workflow, so pushing them publishes nothing. In `landing/data/instances.yml`, link each previous instance to its tag.
-2. On `main`, move the landing page files into `landing/` as in the table above, and update `landing/_quarto.yml` to run `python ../scripts/generate_landing.py`.
-3. Copy the files of the latest training instance branch into the main folder of `main`, set `website.instance` in `data/website.yml`, and replace `.github/workflows/main.yml` with `deploy-instance.yml` and the other workflows from the current template.
-4. Once everything works, delete the `release-YYMM` branches. Their tags keep the history.
+1. On `main`, move the landing page files into `landing/` as in the table above, update `landing/_quarto.yml` to run `python ../scripts/generate_landing.py`, and delete `data/instances.yml`.
+2. Copy the files of the latest training instance branch into the main folder of `main`, set `website.instance` in `data/website.yml`, and replace `.github/workflows/main.yml` with `deploy-instance.yml` and the other workflows from the current template.
+3. Once everything works, delete the `release-YYMM` branches. To keep the materials of earlier training instances findable, you can tag the latest commit of each branch before you delete it.
 
 ## Quarto-first to data-driven
 

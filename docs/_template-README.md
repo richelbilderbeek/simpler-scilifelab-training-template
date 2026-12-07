@@ -31,11 +31,9 @@ Provide a short description of the training, including its main topic, purpose, 
 This repository contains the website and teaching materials for this
 training. The `landing/` folder holds the
 [landing page](https://your-organisation.github.io/your-repository/),
-which lists all instances of the training. The main folder holds the
-training instance (one time the training is given) that is being
-prepared. Each training instance is published as its own website with a
-release tag, such as `v2027.06.1`: see the
-[tags of this repository](../../tags) for all published instances.
+which describes the training as a whole. The main folder holds the
+current training instance (the current time the training is given).
+Everything on the `main` branch is published as the website.
 <!-- End of write this yourself. -->
 
 <!-- generated:course-information -->
@@ -80,7 +78,7 @@ landing/        the landing page, with its own data/ folder
   citation files, such as the training description, team and schedule.
 - `img/`: logos, photos and other images.
 - `landing/`: the landing page, which describes the training as a whole
-  and lists all training instances.
+  and links to the current training instance.
 <!-- End of write this yourself. -->
 
 

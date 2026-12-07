@@ -464,8 +464,7 @@ def instance_id():
     main folder: website.instance in data/website.yml, for example
     "202706". Returns "" when it is missing or not six digits.
 
-    The instance id is also the folder the instance is published in,
-    and the year and month of its release tags: v2027.06.1 for "202706".
+    The instance id is also the folder the instance is published in.
     """
 
     try:

@@ -31,18 +31,15 @@ website:
   #
   # It decides:
   #   - the address of the website: the instance is published in the
-  #     folder with this name, for example .../202706/. Only one training
-  #     instance is published at a time: publishing this one removes
-  #     the website of the previous one. Earlier instances stay
-  #     available as their release tags on GitHub.
-  #   - the release tags of this instance: v2027.06.1, v2027.06.2 and so on.
-  #     A tag whose year and month don't match this value is not
-  #     published.
+  #     folder with this name, for example .../202706/. The landing page
+  #     links to it by itself. Only the current training instance is
+  #     online: when you change this value, the website of the previous
+  #     training instance is removed.
   #   - the version on Zenodo, unless reuse.version in course.yml is set.
   #
   # "000000" is the template's example training instance. Change it when
-  # you set up your first training instance, and again each time you
-  # start preparing the next one.
+  # you set up your training instance, and again each time you start
+  # the next one.
 
   instance: "000000"
 

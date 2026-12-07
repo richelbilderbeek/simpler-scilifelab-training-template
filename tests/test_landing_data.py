@@ -22,7 +22,7 @@ def test_repository_data_files_are_valid(landing_data) -> None:
     course, team, website = landing_data
     assert course["title"]
     assert team["members"]
-    assert website["labels"]["instances_band_title"]
+    assert website["labels"]["hero_view_current_label"]
 
 
 def test_template_metadata_is_valid() -> None:

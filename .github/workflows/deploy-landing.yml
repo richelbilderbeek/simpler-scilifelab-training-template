@@ -13,6 +13,8 @@ on:
       - '.github/workflows/deploy-landing.yml'
       - 'landing/**'
       - '_template/**'
+      # The link to the current training instance, and its registration
+      - 'data/website.yml'
       - 'requirements.txt'
       - 'scripts/generate_landing.py'
       - 'scripts/renderers/fair.py'

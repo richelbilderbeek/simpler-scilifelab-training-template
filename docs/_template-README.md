@@ -148,4 +148,4 @@ This training was funded by:
 ---
 
 This website was built with the
-[SciLifeLab Training Webpage Template](https://github.com/SciLifeLab-Training/scilifelab-training-template).
+[SciLifeLab Training Webpage Template](https://github.com/richelbilderbeek/scilifelab-training-template).

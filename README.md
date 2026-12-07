@@ -23,7 +23,7 @@ with GitHub Pages.
 
 The published template is available at:
 
-**[SciLifeLab Training Webpage Template](https://scilifelab-training.github.io/scilifelab-training-template/)**
+**[SciLifeLab Training Webpage Template](https://richelbilderbeek.github.io/scilifelab-training-template/)**
 
 The template provides:
 
@@ -202,9 +202,9 @@ bug reports, ideas for new features, and improvements to the layout,
 scripts or documentation.
 
 - **Report a problem or suggest an improvement:** open an issue in the
-  [template repository](https://github.com/SciLifeLab-Training/scilifelab-training-template/issues).
+  [template repository](https://github.com/richelbilderbeek/scilifelab-training-template/issues).
 - **Propose a change:** fork the
-  [template repository](https://github.com/SciLifeLab-Training/scilifelab-training-template)
+  [template repository](https://github.com/richelbilderbeek/scilifelab-training-template)
   and open a pull request against `main`.
 
 The [CONTRIBUTING.md](CONTRIBUTING.md) file in this repository is part

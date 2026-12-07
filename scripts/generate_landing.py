@@ -676,7 +676,7 @@ def main() -> None:
     print("Generated the landing page sections in", GENERATED_DIR.relative_to(REPOSITORY_ROOT))
 
 
-ISSUES_URL = "https://github.com/SciLifeLab-Training/scilifelab-training-template/issues"
+ISSUES_URL = "https://github.com/richelbilderbeek/scilifelab-training-template/issues"
 
 
 if __name__ == "__main__":
